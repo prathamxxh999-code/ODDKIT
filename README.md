@@ -20,7 +20,7 @@ See the included attribution files for Lucide, Three.js, fflate and fonts. Exter
 
 Open #playground to try the controls, #heroes for landing sections, #kits for React collections and #mockups to frame a local screenshot. Mockup uploads stay local. The three backdrop images were generated with OpenAI image generation. WebGL 2 enables the 3D view. The fallback is a flat proof.
 
-Idea Studio sends prompts to a single server-side OpenRouter free-model endpoint. Set OPENROUTER_API_KEY in Vercel for generation and redeploy. The system prompt supplies UI instructions. Model availability and quality vary. Chats and generated drafts persist locally in the browser.
+Idea Studio is paused. The client entry points are hidden and the API returns 404 unless ODDKIT_IDEA_STUDIO=enabled. Existing browser drafts and credentials are preserved. When enabled, Idea Studio sends prompts to a single server-side OpenRouter free-model endpoint. Set OPENROUTER_API_KEY in Vercel for generation and redeploy. The system prompt supplies UI instructions. Model availability and quality vary. Chats and generated drafts persist locally in the browser.
 
 Component detail pages expose generated presentation combinations. These reuse the functional base renderers and are not independent catalog listings.
 
@@ -30,6 +30,6 @@ Install playwright-core and esbuild locally. With Microsoft Edge installed, run 
 
 ## Studio update
 
-The Playground uses individual art direction for 119 samples. Each preview and corresponding standalone JSX export shares the same renderer. The studio photos of the monitor, laptop and phone are AI-generated mockup templates. Static studio mode projects uploaded designs into the screen. Choose Interactive 3D for rotation and WebM recording. Match edges stretches artwork. Fit preserves proportions and Fill crops. The Idea studio animation is provided by the project owner and excluded from the sample component license.
+The Playground uses individual art direction for 119 samples. Each preview and corresponding standalone JSX export shares the same renderer. The studio photos of the monitor, laptop and phone are AI-generated mockup templates. Static studio mode projects uploaded designs into the screen. Choose Interactive 3D for rotation and WebM recording. Match edges stretches artwork. Fit preserves proportions and Fill crops. The Motion Easter egg video is provided by the project owner and excluded from the sample component license.
 
 The photo gallery includes 15 generated scenes across five devices. Use Fit entire image for original proportions, Fill screen for manual cropping or Match edges for stretching. Backgrounds are generated, and angles.js stores the measured display corners.

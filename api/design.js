@@ -1,6 +1,7 @@
 const bursts=new Map()
 module.exports=async function handler(req,res){
  res.setHeader('Cache-Control','no-store')
+ if(process.env.ODDKIT_IDEA_STUDIO!=='enabled')return res.status(404).json({error:'Not available.'})
  const fail=(status,error)=>res.status(status).json({error})
  if(req.method!=='POST'||!req.headers['content-type']?.startsWith('application/json'))return fail(405,'Expected a JSON request.')
  if(req.headers.origin!=='https://'+req.headers.host)return fail(403,'Open Idea studio on Oddkit.')

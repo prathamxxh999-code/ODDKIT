@@ -3,13 +3,13 @@ const {chromium}=require('playwright-core'),fs=require('fs'),url=process.argv[2]
 let p=await b.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'}),errs=[],h
 p.on('pageerror',e=>errs.push([h,e.stack?.slice(0,150)]));p.on('response',r=>{if(r.status()>=400)errs.push([h,r.status(),r.url().slice(0,90)])})
 await p.goto(url,{waitUntil:'domcontentloaded',timeout:60000});await p.waitForTimeout(900)
-const ids=await p.evaluate(()=>items.map(x=>x.id)),screens=['explore','library','motion-room','illustrations','components','kits','systems','guide','ideas','favorites','submissions','heroes','mockups','hero-travel','playground','icon-library','objects',...Array.from({length:13},(_,i)=>'cat-'+(i+1))]
+const ids=await p.evaluate(()=>items.map(x=>x.id)),screens=['explore','library','motion-room','illustrations','components','kits','systems','guide','favorites','submissions','heroes','mockups','hero-travel','playground','icon-library','objects',...Array.from({length:13},(_,i)=>'cat-'+(i+1))]
 console.log('items',ids.length)
 for(let w of [360,1440,320,390,430,768,1024]){
 let data=[],list=[...screens,...([360,1440].includes(w)?ids:['button','reel-record','state-chart','starter','candy','outline','joy-orbit'])]
 await p.setViewportSize({width:w,height:w<600?800:945})
 for(h of list){
-let shot=['explore','library','motion-room','guide','ideas','systems','objects','icon-library','heroes','button','reel-record','state-chart','candy','starter','outline','illustrations','kits','hero-travel','mockups','playground'].includes(h)
+let shot=['explore','library','motion-room','guide','systems','objects','icon-library','heroes','button','reel-record','state-chart','candy','starter','outline','illustrations','kits','hero-travel','mockups','playground'].includes(h)
 let r=await p.evaluate(async ([h,shot])=>{history.replaceState(null,'','#'+h);window.onhashchange();if(shot)await new Promise(r=>setTimeout(r,h==='objects'?700:100));let bad=[],clip=[]
 for(let e of document.querySelectorAll('main button,main a,main label,main select,main input,main h1,main h2,header button,main iframe')){
 let z=e.getBoundingClientRect();if(!z.width||e.closest('.thumb,.types,.artFilters,.motionfilter'))continue

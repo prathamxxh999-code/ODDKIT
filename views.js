@@ -22,11 +22,26 @@ function compactRow(x){
  const info=x.type==='Illustrations'?x.info+' · PNG':x.info||liveVariants(x).length+' patterns'
  return `<article class="resourceRow" data-type="${x.type}"><a class="rowtitle" href="#${x.id}"><span class="rowGlyph">${ico(x.type==='Motion'?'gallery-horizontal-end':cs[x.cat]||({Icons:'shapes',Illustrations:'image','UI kits':'layers'})[x.type],20)}</span><span>${esc(x.name)}<small title="${esc(x.desc)}">${esc(x.desc)}</small><em>${x.type} · ${info}</em></span></a><span class="rowtype">${x.type==='Components'?cats[x.cat]:x.type}</span><span class="rowcount">${info}</span><span class="rowactions">${x.fn?`<button class="single" title="Preview" aria-label="Preview ${esc(x.name)}" onclick="quickView('${x.id}')">${ico('eye',18)}</button><button class="single rowcopy" title="Copy React" aria-label="Copy React for ${esc(x.name)}" onclick="copy(react(by('${x.id}')))">${ico('copy',17)}</button>`:`<a class="single btn" aria-label="View ${esc(x.name)}" href="#${x.id}">${ico('eye',18)}</a>`}${heart(x.id)}</span></article>`
 }
+function hiddenFilm(){
+ const film=document.createElement('dialog')
+ film.className='secretFilm'
+ film.setAttribute('aria-label','Oddkit hidden film')
+ film.innerHTML='<video src="face.mp4" poster="oracle.jpg" aria-label="Reflective violet portrait" controls muted playsinline></video><button aria-label="Close film">'+ico('x',20)+'</button>'
+ const video=film.querySelector('video')
+ film.querySelector('button').onclick=()=>film.close()
+ film.onclick=e=>{if(e.target===film)film.close()}
+ film.onclose=()=>{video.pause();film.remove();removeEventListener('hashchange',leave)}
+ function leave(){film.close()}
+ addEventListener('hashchange',leave)
+ document.body.append(film)
+ film.showModal()
+ video.play().catch(()=>{})
+}
 function heading(){
  const names={heroes:'Heroes',library:'Library',favorites:'Favorites','motion-room':'Motion'}
  if(!names[page]&&!cat)return ''
  if(page==='heroes')return heroTools();const n=names[page]||cats[cat]
- return `<div class="sectionhead"><h1>${n}</h1>${page==='motion-room'?`<span>${items.filter(x=>x.type==='Motion').length} studies · ${items.filter(x=>x.type==='Motion').reduce((a,x)=>a+x.variants.length,0)} variations</span>`:''}</div>`
+ return `<div class="sectionhead"><h1>${n}</h1>${page==='motion-room'?`<button class="motionSpark" aria-label="Play hidden film" onclick="hiddenFilm()">${ico("sparkles",19)}</button><span>${items.filter(x=>x.type==='Motion').length} studies · ${items.filter(x=>x.type==='Motion').reduce((a,x)=>a+x.variants.length,0)} variations</span>`:''}</div>`
 }
 function galleryCard(x){
  const info=x.info||liveVariants(x).length+' patterns'

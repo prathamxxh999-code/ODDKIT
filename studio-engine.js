@@ -7,7 +7,7 @@ function ensureAsset(src,ready,target){
  document.head.append(tag)
 }
 function listHeader(){return '<div class="resourceRow columnNames" aria-hidden="true"><span>Resource</span><span class="rowtype">Category</span><span class="rowcount">Available</span><span>Actions</span></div>'}
-function matchedTools(){return [['objects','3D studio'],['ideas','Idea studio'],['guide','Style guide'],['playground','Playground'],['heroes','Heroes'],['mockups','Mockups'],['favorites','Favorites'],['systems','Resource directory']].filter(([id,n])=>n.toLowerCase().includes(q.trim().toLowerCase()))}
+function matchedTools(){return [['objects','3D studio'],['guide','Style guide'],['playground','Playground'],['heroes','Heroes'],['mockups','Mockups'],['favorites','Favorites'],['systems','Resource directory']].filter(([id,n])=>n.toLowerCase().includes(q.trim().toLowerCase()))}
 function crossResults(){
  const box=$('#cross')
  if(!box||!q.trim())return
