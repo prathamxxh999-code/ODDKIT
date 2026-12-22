@@ -4,7 +4,7 @@ function edition(x,n){
  let k=((n-1)*3121)%10240
  const take=b=>{let a=k%b;k=Math.floor(k/b);return a}
  const layout=take(8),edge=take(4),font=take(4),motion=take(5),tone=take(16)
- const target=x.landing||x.id==='hero'?heroes[(n-1)%heroes.length]:x
+ const target=x.id==='hero'?heroes[(n-1)%heroes.length]:x
  const ink=['#a7c8ff','#fd9872','#e4fe86','#a8ece5','#ffb5d5','#bcaaff','#ffd890','#fcfaf1','#7bd1ff','#94f3b0','#f69088','#95b4eb','#f2caff','#d9d4ce','#f1ab67','#b4eaff'][tone]
  const type=['Arial','Georgia','monospace','Trebuchet MS'][font]
  const move=['translateY(25px)','scale(.86)','translateX(-30px)','perspective(700px) rotateX(-25deg)','rotate(-4deg) scale(.96)'][motion]
@@ -24,7 +24,7 @@ function edition(x,n){
  const wrap=document.createElement('div');wrap.className="edition";
  const host=root;host.style.cssText='max-width:none;width:100%';host.append(wrap);root=document.createElement('div');root.className='kit';wrap.innerHTML=${JSON.stringify('<div class="edTitle">'+esc(target.name)+'<small>'+['Studio','Journal','Spotlight','Sidebar','Index','Caption','Signal','Rail'][layout].toUpperCase()+'</small></div>')};
  wrap.append(root);
- const cleanup=(${target.fn})(root,${target.landing?0:'v'},locale,state,"${target.id}");
+ const cleanup=(${target.fn})(root,${target.landing&&!x.landing?0:'v'},locale,state,"${target.id}");
  const css=document.createElement('style');css.textContent=${JSON.stringify(style)};root.append(css);
  return ()=>{if(typeof cleanup==='function')cleanup();wrap.remove()}
  }`}

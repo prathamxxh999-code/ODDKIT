@@ -49,59 +49,98 @@ function bindDesign(host,data){
 }
 function ideas(){
 
- main.innerHTML=`<div class="chatDesk"><section class="thread"><div class="aiHead"><h1>Idea studio</h1><button id="newChat" class="outline">＋ New chat</button></div>
+ main.innerHTML=`<div class="chatDesk"><section class="thread"><div class="aiHead"><h1>Idea studio</h1><button id="historyBtn" class="outline">History</button><button hidden id="seeDraft" class="outline">Preview</button><button id="newChat" class="outline">＋ New chat</button></div>
  <div class="welcome"><video muted loop playsinline preload="none" poster="oracle.jpg" aria-hidden="true"></video><h2>What do you want to build?</h2><p>Describe an interface. Refine it in chat. Take the React code.</p></div>
  <div id="messages" role="log" aria-label="Conversation"></div>
- <div role="status" id="job"></div>
+ <div id="suggestions"><button class="outline">Record collection</button><button class="outline">Hotel booking</button><button class="outline">Ceramics store</button></div><div role="status" id="job"></div>
  <div class="composer"><textarea rows="2" id="brief" aria-label="Message Idea studio" placeholder="Describe a screen, interaction or product…" maxlength="2400"></textarea>
- <input type="password" id="aiKey" hidden autocomplete="off" aria-label="OpenRouter key" placeholder="Session only">
- <div class="composeLine"><select aria-label="Generation" id="engine"><option value="local">On device</option><option value="cloud">Shared OpenRouter</option><option value="own">My OpenRouter key</option></select><button id="make" class="solid" title="Generate design" aria-label="Generate design">↑</button><button id="stop" hidden class="outline" aria-label="Cancel generation">■</button></div></div>
- <div id="policy"></div>
- <div id="suggestions"><button class="outline">Record collection</button><button class="outline">Hotel booking</button><button class="outline">Ceramics store</button></div>
+ <div class="composeLine"><small>UI design assistant</small><button id="make" class="solid" title="Generate design" aria-label="Generate design">↑</button><button id="stop" hidden class="outline" aria-label="Cancel generation">■</button></div></div>
+ <div id="policy">Prompts go to OpenRouter. Chats stay in this browser.</div>
+
  </section><div id="aiOutput" hidden class="aiTools"></div></div>`
  const vid=$('.welcome video'),log=$('#messages'),input=$('#brief'),chat=$('.chatDesk')
- if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&!navigator.connection?.saveData){vid.src='oracle.mp4';vid.muted=true;vid.play().catch(()=>{})}
- const history=[]
- function say(role,text){let p=document.createElement('p');p.className=role;p.textContent=text;log.append(p);log.scrollTop=log.scrollHeight}
- const out=$('#aiOutput'),job=$('#job'),engine=$('#engine'),make=$('#make'),stop=$('#stop'),key=$('#aiKey')
- let worker,controller,run=0
- $('#suggestions').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{input.value=['A minimalist record collection with an artist search and a listening queue','A Tokyo hotel booking page with dates, rooms and amenities','A linen and ceramics shop with a searchable product grid'][i];input.focus()})
+ if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&!navigator.connection?.saveData){vid.src='face.mp4';vid.muted=true;vid.play().catch(()=>{})}
+const out=$('#aiOutput'),job=$('#job'),make=$('#make'),stop=$('#stop'),tips=$('#suggestions')
+ const key='oddkit-threads-v1'
+ let chats=readThreads(),active=null,controller,editing=-1,turn=0
+ function readThreads(){try{return JSON.parse(localStorage.getItem(key))||[]}catch{return []}}
+ function save(){try{localStorage.setItem(key,JSON.stringify(chats))}catch{toast('Browser storage is full. Download your draft to keep it.')}}
+ function newThread(){return {id:crypto.randomUUID(),title:'New chat',items:[]}}
+ function busy(on){make.hidden=make.disabled=on;stop.hidden=!on;$('#historyBtn').disabled=on;log.querySelectorAll('button').forEach(b=>b.disabled=on)}
+ function cancel(){turn++;controller?.abort();busy(false);job.textContent=''}
+ function button(title,fn){const el=document.createElement('button');el.textContent=title;el.className='outline';el.onclick=fn;return el}
+ function switchView(preview){chat.classList.toggle('previewOnly',preview);$('#seeDraft').hidden=out.hidden;$('#seeDraft').textContent=preview?'Chat':'Preview'}
+ $('#seeDraft').onclick=()=>switchView(!chat.classList.contains('previewOnly'))
+ function openThread(t){
+ cancel();active=t;editing=-1;input.value='';paint()
+ }
+ function paint(){
+ const items=active.items,has=items.length>0
+ chat.classList.toggle('active',has)
+ tips.hidden=has
+ if(has)vid.pause();else if(vid.getAttribute('src'))vid.play().catch(()=>{})
+ input.placeholder=has?'Describe your next change…':'Describe a screen or product…'
+ log.replaceChildren()
+ out.hidden=true;out.replaceChildren()
+ items.forEach(({request,text},i)=>{
+ const bubble=document.createElement('div'),p=document.createElement('p')
+ bubble.className='sent';p.textContent=request;bubble.append(p)
+ bubble.append(button('Edit',()=>{editing=i;input.value=request;input.focus();job.textContent='Editing this message. Send to regenerate this draft.'}),button('Delete',()=>{active.items.splice(i,1);save();openThread(active)}))
+ log.append(bubble)
+ if(text){
+ const preview=button('View draft '+(i+1),()=>{render(text,request);switchView(innerWidth<1040)})
+ preview.classList.add('reply');log.append(preview)
+ }
+ })
+ const latest=items.findLast(x=>x.text)
+ if(latest)render(latest.text,latest.request)
+ switchView(false);log.scrollTop=log.scrollHeight
+ }
+ function historyMenu(){
+ popup('Chats on this device','<div class="chatList"></div>')
+ const list=dialog.querySelector('.chatList')
+ if(!chats.length)list.textContent='No saved chats yet.'
+ for(let t of chats){
+ const r=document.createElement('div');r.className='line'
+ r.append(button(t.title,()=>{dialog.close();openThread(t)}),button('Rename',()=>{
+ const name=document.createElement('input');name.value=t.title;name.maxLength=80;name.setAttribute('aria-label','Chat name')
+ const commit=()=>{t.title=name.value.trim()||t.title;save();historyMenu()}
+ r.replaceChildren(name,button('Save',commit));name.onkeydown=e=>{if(e.key==='Enter')commit()};name.focus()
+ }),button('Delete',()=>{r.replaceChildren(button('Confirm deletion',()=>{chats=chats.filter(c=>c.id!==t.id);if(t.id===active.id)openThread(newThread());save();historyMenu()}),button('Keep',historyMenu))}))
+ list.append(r)
+ }
+ }
+ $('#historyBtn').onclick=historyMenu
+ $('#newChat').onclick=()=>openThread(newThread())
+ stop.onclick=()=>{cancel();paint();job.textContent='Stopped'}
+ cleanupStudio=()=>{cancel();vid.pause();window.removeEventListener('resize',resize)}
+ function resize(){chat.style.height=Math.max(260,innerHeight-chat.getBoundingClientRect().top-12)+'px'}
+ window.addEventListener('resize',resize);resize()
+ tips.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{input.value=['A minimalist record collection with artist search and a listening queue','A Tokyo hotel booking page with dates, rooms and amenities','A linen and ceramics store with a searchable product grid'][i];input.focus()})
  input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!make.disabled)make.click()}}
- $('#newChat').onclick=()=>{cancel();ideas()}
- engine.onchange=()=>{key.hidden=engine.value!=='own';key.value='';$('#policy').textContent=engine.value==='local'?'Downloads a Qwen coding model (~500 MB) on Generate. Uses device memory and may take several minutes. Your brief stays here.':'Your brief goes to OpenRouter and its free model provider. Avoid sensitive data. Free quotas apply.'}
- engine.onchange()
- function busy(on){make.hidden=make.disabled=engine.disabled=on;stop.hidden=!on}
- function cancel(){run++;worker?.terminate();worker=null;controller?.abort();busy(false);job.textContent='Cancelled';if(!input.value)input.value=log.querySelector('.sent:last-child')?.textContent||''}
- stop.onclick=cancel;cleanupStudio=()=>{vid.pause();cancel()}
+ openThread(newThread())
  make.onclick=async()=>{
  const request=input.value.trim()
- if(!request)return $('#brief').focus()
- if(engine.value==='own'&&!key.value.trim())return key.focus()
- const prior=history.length?('Previous brief: '+history[0].slice(0,210)+' '+history.slice(1).join(' ').slice(-140)+' Current design: '+(out.dataset.context||'').slice(0,170)+'\nApply this revision: '):''
- const brief=prior+request.slice(0,2450-prior.length)
- chat.classList.add('active');vid.pause();$('#suggestions').hidden=true;say('sent',request);input.value='';input.placeholder='Describe your next change…'
- busy(true);const ticket=++run
- const seed=['editorial grid','modular split panel','minimal stacked','asymmetric magazine'][Math.floor(Math.random()*4)]
+ if(!request)return input.focus()
+ const items=active.items,i=editing>=0?editing:items.length
+ const previous=items[i]?.text||items[i-1]?.text||''
+ const context=previous.slice(0,5500)
+ const prompt=(i?'Initial request: '+items[0].request.slice(0,400)+'\n':'')+(context?'Previous interface:\n'+context+'\nRevise the interface. Preserve unaffected sections.\n':'')+'Design request: '+request
+ items[i]={request,text:''}
+ if(!chats.includes(active)){active.title=request.slice(0,55);chats.unshift(active)}
+ editing=-1;input.value='';save();paint()
+ const ticket=++turn;busy(true);job.textContent='Generating a design…';controller=new AbortController()
  try{
- let text
- if(engine.value==='local'){
- job.textContent='Loading model…'
- worker??=new Worker('brain.js',{type:'module'})
- text=await new Promise((resolve,reject)=>{
- worker.onmessage=({data:d})=>{if(d.error)reject(Error(d.error));else if(d.text!==undefined)resolve(d.text);else job.textContent=d.working?'Designing on this device…':'Loading model · '+d.progress+'%'}
- worker.onerror=()=>reject(Error('Local generation failed. Check memory and network or use OpenRouter.'))
- worker.postMessage({brief,seed})})
- }else{
- job.textContent='Generating with a free model…'
- controller=new AbortController()
- const prompt='Return only an original polished responsive HTML fragment with one style block. No scripts, links, images, external resources, SVG or markdown. Use classes, semantic buttons, details, inputs, nav and article cards. Search inputs filter articles. Use gradients and CSS shapes. Suggested direction '+seed+'. Follow this design brief: '+brief
- const own=engine.value==='own'
- const res=await fetch(own?'https://openrouter.ai/api/v1/chat/completions':'/api/design',{method:'POST',headers:{'Content-Type':'application/json',...(own?{Authorization:'Bearer '+key.value.trim()}:{})},signal:controller.signal,body:JSON.stringify(own?{model:'openrouter/free',messages:[{role:'user',content:prompt}],max_tokens:2300}:{prompt})})
+ const res=await fetch('/api/design',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt}),signal:controller.signal})
  const data=await res.json().catch(()=>({}))
- if(!res.ok)throw Error(typeof data.error==='string'?data.error:'Check your key and free quota, or select On device.')
- text=own?data.choices?.[0]?.message?.content:data.text
+ if(ticket!==turn)return
+ if(!res.ok||!data.text)throw Error(data.error||'Generation unavailable. Please try again.')
+ cleanDesign(data.text)
+ items[i].text=data.text.slice(0,45000);save();paint();render(items[i].text,request);switchView(innerWidth<1040);job.textContent='Draft ready'
+ }catch(e){if(ticket===turn){job.textContent=e.message;editing=i;if(!input.value)input.value=request}}
+ finally{if(ticket===turn)busy(false)}
  }
- if(ticket!==run)return
+ function render(text,brief){
  const design=cleanDesign(text||'')
  const dark=/dark|night|black/i.test(brief)
  design.css=`:host{display:block;font:16px/1.55 system-ui;padding:5%;min-height:94vh;overflow-wrap:anywhere;background:${dark?'#17181a':'#f6f4ed'};color:${dark?'#f6f4ed':'#202526'}}*{box-sizing:border-box;max-width:100%}nav,header{display:flex;flex-wrap:wrap;align-items:center;gap:14px}main,section{display:grid;gap:18px;padding-block:18px}article{padding:20px;border-radius:16px;border:1px solid #9995}h1{font-size:clamp(30px,6vw,74px);line-height:1;letter-spacing:-.05em}button,input,textarea,select{font:inherit;padding:10px 16px;border-radius:12px;border:1px solid #8885}button{background:#234e40;color:white;cursor:pointer}${design.css} [hidden]{display:none!important}button[aria-pressed=true]{outline:3px solid #f68542;outline-offset:2px}output{display:block;padding:12px}`
@@ -121,7 +160,5 @@ export default function Draft(){
  pre.textContent=code
  $('#switchAI').onclick=e=>{pre.hidden=!pre.hidden;frame.hidden=!pre.hidden;e.target.textContent=pre.hidden?'React code':'Preview'}
  $('#copyAI').onclick=()=>copy(code);$('#saveAI').onclick=()=>download('Draft.jsx',code)
- history.push(request);out.dataset.context=design.html.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();job.textContent='';say('reply','Draft '+history.length+' is ready. Try the preview or tell me what to change.');if(innerWidth<1040)out.scrollIntoView({block:'start'})
- }catch(e){if(ticket===run){job.textContent=e.message;if(!input.value)input.value=request}}finally{if(ticket===run)busy(false)}
  }
 }

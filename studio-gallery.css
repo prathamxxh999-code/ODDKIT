@@ -1,0 +1,20 @@
+.deviceRail{display:flex;flex-wrap:wrap;gap:6px}
+.deviceRail button{border-radius:28px;padding:9px 16px;background:#1b1c21;border:1px solid #ffffff1a;color:#eaeaea;font-size:14px}
+.deviceRail button[aria-pressed=true]{color:#141519;background:#e0fc71}
+#sceneStrip>.line{padding-block:9px}
+#sceneInfo{font-size:14px;font-weight:500}
+#presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#presets button{display:grid;grid-template-columns:1fr;height:auto;text-align:start;white-space:normal;gap:3px;padding:5px 5px 9px;border:1px solid #ffffff1f;background:#19191c;border-radius:14px;min-width:0}
+#presets img{border-radius:9px;width:100%;height:auto;aspect-ratio:2;object-fit:cover;margin-bottom:4px}
+#presets b,#presets small{padding-inline:5px;font-size:13px;font-weight:550}
+#presets small{color:#a9a9b2;font-weight:400;font-size:12px}
+#presets button[aria-pressed=true]{border-color:#dafa69;color:#e3ff77}
+#main .shotDesk{margin-top:14px}
+#main .shotDesk .stack{gap:12px}
+#product[aria-busy=true]{opacity:.68}
+@media(min-width:941px){.shotDesk section{max-width:min(100%,84vh);margin-inline:auto;width:100%}}
+@media(max-width:600px){#presets{gap:5px}#presets b,#presets small{font-size:11px;padding-inline:1px}.deviceRail button{padding:6px 10px;font-size:12px}#presets img{aspect-ratio:1.4}}
+
+.heroTools,.heroNeighbors{display:flex;align-items:center;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-bottom:18px}.heroNeighbors{margin:0}.heroNeighbors a{min-width:44px;justify-content:center;text-decoration:none}.heroTools select{min-width:144px}#main:has(.heroTools) .grid{grid-template-columns:repeat(auto-fill,minmax(min(390px,100%),1fr))}#main:has(.heroTools) .thumb{aspect-ratio:1.64}#main:has(.heroTools) .card{border-radius:17px}@media(max-width:580px){.heroNeighbors{width:100%}.heroTools select{width:100%}}
+
+.shotUpload{display:flex;align-items:center;gap:12px;margin-bottom:12px;min-width:0}#artLabel{font-size:12px;color:#adaeb7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.shotUpload button{flex:none}#main:has(.heroTools) .grid .card .thumb.sample{height:auto!important;aspect-ratio:1.64!important}#main:has(.heroNeighbors) .detailNav{display:flex!important;flex-wrap:wrap;gap:7px}#main:has(.heroNeighbors) .heroNeighbors{width:auto}#main:has(.heroNeighbors) .detailNav .tag{display:none}#main:has(.heroNeighbors) .detailNav .push{margin-left:auto}

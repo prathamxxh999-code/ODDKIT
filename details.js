@@ -89,7 +89,7 @@ function detail(x){
  <label class="flex"><input id="rtl" type="checkbox" onchange="settings.rtl=this.checked;show()"> RTL</label>
  </div><div id="stage"></div></section>
  <div class="intro"><h3>Usage notes</h3><p>${esc(x.notes||'Try the available variants and states with the preview controls.')} React 18+ client component with a shared DOM renderer and scoped CSS. Locale changes supported data formats and labels. Sample services are simulated. ${x.type==='Components'&&!x.landing?'Gallery matches the card. Choose another variant to customize styles and states.':''}</p></div>`
- setupDesigns(x);show()
+ if(x.landing)heroNav(x);setupDesigns(x);show()
 }
 function switchWidth(button){
  settings.width=+button.dataset.width
@@ -103,8 +103,8 @@ function show(){
  const x=edition(current,settings.design), gallery=!settings.design&&x.type==="Components"&&!x.landing&&!settings.v; if(gallery){settings.look="Original";settings.state="default";$("#state").selectedIndex=0;$("#appearance").selectedIndex=0}
  const {v,dark,scale,locale,state,rtl,width}=settings
  const controls=$('.bench .controls')
- controls.hidden=!!x.landing||liveVariants(current).length===1&&x.states.length===1
- controls.classList.toggle('simpleControls',!!(gallery||x.duration))
+ controls.hidden=x.landing&&!current.landing||liveVariants(current).length===1&&x.states.length===1
+ controls.classList.toggle('simpleControls',!!(gallery||x.duration||x.landing))
  controls.classList.toggle('oneState',x.states.length===1)
  if($('#appearance'))$('#appearance').parentElement.hidden=gallery
  $('#state').parentElement.hidden=gallery||x.states.length===1

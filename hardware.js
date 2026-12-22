@@ -82,8 +82,8 @@ const hardwareIds=['hold','toggle','slider','stepper','button-group','heart-pop'
 function playItem(x){
  const art=playArt.get(x.id)
  if(!art)throw Error('Missing Playground design for '+x.id)
- const renderer=hardwareIds.includes(x.id)?instrument:['section','shell','footer','container','grid','stack','header'].includes(x.id)?consoleDemo:x.fn
+ const renderer=['joy-swatches','color','typography','spacing','motion','radius','shadow'].includes(x.id)?workbench:hardwareIds.includes(x.id)?instrument:['section','shell','footer','container','grid','stack','header'].includes(x.id)?consoleDemo:x.fn
  const code='function(root,...args){const off=('+renderer+')(root,...args);return ('+present+')(root,off,'+JSON.stringify(art)+')}'
- return {...x,fn:{toString:()=>code},variants:['Playground']}
+ return {...x,fn:{toString:()=>code.replaceAll(':hover',':active').replace('if(reduce||e.pointerType','if(!e.buttons||reduce||e.pointerType')},variants:['Playground']}
 }
 function playCode(id){return oldReact(playItem(by(id)),0,'en-US','default',true)}

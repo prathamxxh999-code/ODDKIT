@@ -40,3 +40,5 @@
 #main .playGrid article{align-self:start}#main .playGrid article iframe{vertical-align:top}#main .playGrid article>div{min-height:60px}#main .playGrid article>div a{line-height:1.25}#main .playGrid article>div button{min-height:44px}#main .playGrid article>div button:focus-visible{outline:2px solid var(--accent)}
 
 #main .playGrid article{align-self:stretch;display:flex;flex-direction:column}#main .playGrid article iframe{flex:auto}#main .playGrid article>div{flex:none}#main .playGrid article>div a{flex:1;min-width:0}#main .playGrid article>div button{flex:none}
+
+#main .playGrid article,#main .playGrid article:hover{animation:none!important;transform:none!important;translate:none!important;border-color:#ffffff12;transition:none!important}

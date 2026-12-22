@@ -1,32 +1,38 @@
 function mockupPage(){
  if(!window.THREE)return ensureAsset('three.js',mockupPage,'mockups')
  const T=window.THREE,models=['iPhone Pro style','Tablet','Laptop','Desktop display','Gallery frame','Box packaging','Business card','Record sleeve','Android Ultra style']
- main.innerHTML=`<div class="sectionhead"><h1>Mockups</h1><span>3D photo studio</span></div>
- <div class="workshop"><section><canvas width="1600" height="1200" aria-label="Mockup preview. Drag to rotate or use the angle control." id="product"></canvas>
+ main.innerHTML=`<div class="sectionhead"><h1>Mockups</h1><span>15 scenes · 5 devices</span></div>
+ <div class="deviceRail" aria-label="Devices">${[3,2,0,8,1].map((n,i)=>`<button data-device="${n}">${['Desktop','Laptop','iPhone','Android','Tablet'][i]}</button>`).join('')}</div><div class="workshop shotDesk"><section><div class="shotUpload"><button class="outline" id="addShot">↑ Upload artwork</button><span id="artLabel">PNG, JPG or WebP</span></div><canvas width="1600" height="1200" aria-label="Mockup preview. Drag to rotate or use the angle control." id="product"></canvas><div id="sceneStrip"><div class="line"><b id="sceneInfo" aria-live="polite"></b><button class="outline push" id="lastScene" aria-label="Previous scene">←</button><button class="outline" id="nextScene" aria-label="Next scene">→</button></div><div id="presets"></div></div>
  <p class="studioHint">Drag to rotate. Uploaded artwork stays on this device.</p><div class="line"><button id="runFilm" class="outline">Pause</button><button class="solid" id="saveFrame">Save PNG</button><button id="clip" class="outline">Record 6s</button></div><p id="filmInfo" role="status"></p></section>
- <div class="stack"><label>Object<select id="model">${opts(models,3)}</select></label><label id="photoSelect">Presentation<select id="studioMode"><option value="photo">Studio photo mockup</option><option value="3d">Interactive 3D</option></select></label><div class="line"><button id="frontView" class="outline">Front</button><button id="backView" class="outline">Back</button><button id="sideView" class="outline">Angle</button></div><label id="caseLabel">Finish<select id="caseTone">${opts(["Natural titanium","Graphite","Blue steel","Sand"],0)}</select></label><label>Scene<select id="room">${opts(['Sunlit plaster','Graphite studio','Alpine lake'],0)}</select></label><label>Artwork<input type="file" id="artwork" accept="image/jpeg,image/png,image/webp"></label><button class="outline" id="resetArt">Use sample artwork</button><label>Image fit<select id="fit">${opts(['Fit entire image','Fill screen','Match edges (stretch)'],0)}</select></label>
- <div id="cropTools" hidden><label>Artwork zoom<input id="magnify" type="range" min="100" value="100" max="300"></label><label>Horizontal position<input id="panX" type="range" value="50"></label><label>Vertical position<input id="panY" type="range" value="50"></label><button class="outline" id="uncrop">Reset framing</button></div><label>Camera<select id="camera">${opts(['Orbit','Push in','Float','Turntable'],0)}</select></label><label>Angle<input id="yaw" type="range" min="-180" max="180" value="-16"></label><label>Scale<input id="zoom" type="range" min="65" max="135" value="100"></label></div></div>`
+ <div class="stack"><label>Object<select id="model">${opts(models,3)}</select></label><label id="photoSelect">Presentation<select id="studioMode"><option value="photo">Studio photo</option><option value="3d">Interactive 3D</option></select></label><div class="line"><button id="frontView" class="outline">Front</button><button id="backView" class="outline">Back</button><button id="sideView" class="outline">Angle</button></div><label id="caseLabel">Finish<select id="caseTone">${opts(["Natural titanium","Graphite","Blue steel","Sand"],0)}</select></label><label>Scene<select id="room">${opts(['Sunlit plaster','Graphite studio','Alpine lake'],0)}</select></label><label hidden>Artwork<input type="file" id="artwork" accept="image/jpeg,image/png,image/webp"></label><button class="outline" id="resetArt">Use sample artwork</button><label>Image fit<select id="fit">${opts(['Fit entire image','Fill screen','Match edges (stretch)'],0)}</select></label>
+ <div id="cropTools" hidden><label>Artwork zoom<input id="magnify" type="range" min="100" value="100" max="300"></label><label>Horizontal position<input id="panX" type="range" value="50"></label><label>Vertical position<input id="panY" type="range" value="50"></label><button class="outline" id="uncrop">Reset framing</button></div><label id="effectLabel">Transition<select id="sceneEffect">${opts(["Focus","Wipe","Rise","None"],0)}</select></label><label>Camera<select id="camera">${opts(['Orbit','Push in','Float','Turntable'],0)}</select></label><label>Angle<input id="yaw" type="range" min="-180" max="180" value="-16"></label><label>Scale<input id="zoom" type="range" min="65" max="135" value="100"></label></div></div>`
  const c=$('#product'),ctx=c.getContext('2d'),msg=$('#filmInfo'),model=$('#model'),room=$('#room'),camera=$('#camera'),fit=$('#fit'),yaw=$('#yaw'),zoom=$('#zoom'),file=$('#artwork'),play=$('#runFilm'),clip=$('#clip')
  const screen=document.createElement('canvas'),s=screen.getContext('2d'),scene=new T.Scene(),cam=new T.PerspectiveCamera(34,4/3,.1,60),group=new T.Group()
  let renderer,art,loop,rec,timer,dead=false,start=performance.now(),time=0,running=!matchMedia('(prefers-reduced-motion:reduce)').matches,transition=0,drag,tilt=-.08,frame=0
  let proof=null,photo=false,selectedPlate,photoTimer
  const modeSelect=$('#studioMode')
+ const picker=shotPicker(c,model,build)
  function usePhoto(){
- const id=+model.value,name=({0:'phone',2:'laptop',3:'monitor'})[id]
- photo=!!name&&modeSelect.value==='photo'
- $('#photoSelect').hidden=!name
+ const id=+model.value
+ photo=!!studioShots[id]&&modeSelect.value==='photo'
+ picker.paint(photo)
+ const shot=picker.current(),name=shot?.[0]
+ $('#effectLabel').hidden=!photo
+ $('#photoSelect').hidden=!studioShots[id]
+ document.querySelectorAll('[data-device]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.device===id))
  for(const ctl of [room,camera,yaw,zoom])ctl.parentElement.hidden=photo
  $('#frontView').parentElement.hidden=photo
  $('#caseLabel').hidden=photo||![0,1,8].includes(id)
  c.style.cursor=photo?'default':'grab'
  c.style.touchAction=photo?'auto':'none'
  $('.workshop .studioHint').textContent=photo?'Studio image · Switch to Interactive 3D to rotate. Uploads stay on this device.':'Drag to rotate. Uploaded artwork stays on this device.'
- proof=null;clearTimeout(photoTimer)
+ proof=null;clearTimeout(photoTimer);$('#saveFrame').disabled=photo;c.setAttribute('aria-busy',photo)
  if(!photo)return
  const plate=selectedPlate?.alt===name?selectedPlate:new Image()
  selectedPlate=plate;plate.alt=name
- const refresh=()=>{if(!dead&&selectedPlate===plate&&photo){proof=printScreen(plate,screen,id,art,+fit.value);draw()}}
- if(plate.naturalWidth)photoTimer=setTimeout(refresh,20)
+ const refresh=()=>{if(!dead&&selectedPlate===plate&&photo){const texture=photoTexture(shot,screen,art,+fit.value,+$('#magnify').value/100,+$('#panX').value/100,+$('#panY').value/100)
+ proof=printScreen(plate,texture,name);draw();picker.reveal(name);c.setAttribute('aria-busy','false');c.dataset.scene=name;$('#saveFrame').disabled=false}}
+ if(plate.naturalWidth)photoTimer=setTimeout(refresh,35)
  else{plate.onerror=()=>{if(!dead&&photo&&selectedPlate===plate){modeSelect.value='3d';msg.textContent='Photo unavailable. Showing 3D instead.';build();sync()}};plate.onload=refresh;plate.src=name+'.jpg'}
  }
  modeSelect.onchange=()=>{build();sync()}
@@ -98,7 +104,7 @@ function mockupPage(){
  }
  function draw(){
  if(dead)return
- if(photo){if(proof)ctx.drawImage(proof,0,0,1600,1200);return}
+ if(photo){if(proof){const k=Math.max(c.width/proof.width,c.height/proof.height);ctx.drawImage(proof,(c.width-proof.width*k)/2,(c.height-proof.height*k)/2,proof.width*k,proof.height*k)}return}
  const img=backgrounds[+room.value]
  ctx.fillStyle='#222';ctx.fillRect(0,0,1600,1200);if(img?.naturalWidth)ctx.drawImage(img,0,0,1600,1200)
  const angle=time*Math.PI/3,mode=+camera.value,f=transition?Math.max(0,1-(performance.now()-transition)/620)**3:0,scale=zoom.value/100*(mode===1?1+.085*Math.cos(angle):1)*(1-f*.16)
@@ -113,7 +119,8 @@ function mockupPage(){
  play.onclick=()=>{running=!running;sync()}
  function view(angle){running=false;tilt=0;yaw.value=angle;zoom.value=100;sync()}
  $('#frontView').onclick=()=>view(0);$('#backView').onclick=()=>view(161);$('#sideView').onclick=()=>view(-52)
- function framing(){fit.value=art&&photo&&+model.value!==0&&art.width/art.height>1.25&&art.width/art.height<2.1?'2':'0';$('#magnify').value=100;$('#panX').value=$('#panY').value=50;$('#cropTools').hidden=true;build()}
+ function framing(){fit.value='0';$('#magnify').value=100;$('#panX').value=$('#panY').value=50;$('#cropTools').hidden=true;build()}
+ document.querySelectorAll('[data-device]').forEach(b=>b.onclick=()=>{model.value=b.dataset.device;modeSelect.value='photo';build();sync()})
  $('#caseTone').onchange=build;model.onchange=()=>{build();sync()}
  $('#uncrop').onclick=framing
  fit.onchange=()=>{if(+fit.value===1){$('#cropTools').hidden=false;build()}else{$('#cropTools').hidden=true;$('#magnify').value=100;build()}}
@@ -121,8 +128,8 @@ function mockupPage(){
  room.onchange=camera.onchange=zoom.oninput=yaw.oninput=draw
  c.onpointerdown=e=>{if(photo)return;running=false;sync();drag=[e.clientX,e.clientY,+yaw.value,tilt];c.setPointerCapture(e.pointerId)}
  c.onpointermove=e=>{if(!c.hasPointerCapture(e.pointerId)||!drag)return;yaw.value=drag[2]+(e.clientX-drag[0])*180/c.clientWidth;tilt=Math.max(-1,Math.min(1,drag[3]+(e.clientY-drag[1])*.007));draw()}
- file.onchange=async()=>{const f=file.files[0];if(!f)return;try{if(f.size>20e6||!/^image\/(png|jpeg|webp)$/.test(f.type))throw Error();const next=await createImageBitmap(f);if(dead||file.files[0]!==f)return next.close();art?.close();art=next;view(0);framing();msg.textContent=art.width+' × '+art.height+' px · '+(+fit.value===2?'Matched to screen edges. Choose Fit entire image for original proportions.':'Choose Fill screen to crop.')}catch{msg.textContent='Choose a PNG, JPEG or WebP under 20 MB.'}}
- $('#resetArt').onclick=()=>{art?.close();art=null;file.value='';build()}
+ $('#addShot').onclick=()=>file.click();file.onchange=async()=>{const f=file.files[0];if(!f)return;try{if(f.size>20e6||!/^image\/(png|jpeg|webp)$/.test(f.type))throw Error();const next=await createImageBitmap(f);if(dead||file.files[0]!==f)return next.close();art?.close();art=next;$('#artLabel').textContent=f.name;view(0);framing();msg.textContent=art.width+' × '+art.height+' px · '+(+fit.value===2?'Matched to screen edges. Choose Fit entire image for original proportions.':'Choose Fill screen to crop.')}catch{msg.textContent='Choose a PNG, JPEG or WebP under 20 MB.'}}
+ $('#resetArt').onclick=()=>{art?.close();art=null;$('#artLabel').textContent='PNG, JPG or WebP';file.value='';msg.textContent='';framing()}
  $('#saveFrame').onclick=()=>{if(photo&&!proof)return toast('Preparing photo…');draw();c.toBlob(blob=>blob?download('Oddkit.png',blob,'image/png'):toast('Export failed'))}
  clip.hidden=!renderer||!window.MediaRecorder||!c.captureStream||!MediaRecorder.isTypeSupported('video/webm')
  clip.onclick=()=>{const parts=[],stream=c.captureStream(30);try{rec=new MediaRecorder(stream,{mimeType:'video/webm'});rec.ondataavailable=e=>parts.push(e.data);rec.onstop=()=>{stream.getTracks().forEach(t=>t.stop());if(!dead){download('Oddkit.webm',new Blob(parts),'video/webm');clip.disabled=false;msg.textContent=''}};rec.start();clip.disabled=true;running=true;sync();msg.textContent='Recording…';timer=setTimeout(()=>rec.stop(),6000)}catch{stream.getTracks().forEach(t=>t.stop());msg.textContent='Video recording unavailable.'}}

@@ -25,7 +25,7 @@ function compactRow(x){
 function heading(){
  const names={heroes:'Heroes',library:'Library',favorites:'Favorites','motion-room':'Motion'}
  if(!names[page]&&!cat)return ''
- const n=names[page]||cats[cat]
+ if(page==='heroes')return heroTools();const n=names[page]||cats[cat]
  return `<div class="sectionhead"><h1>${n}</h1>${page==='motion-room'?`<span>${items.filter(x=>x.type==='Motion').length} studies · ${items.filter(x=>x.type==='Motion').reduce((a,x)=>a+x.variants.length,0)} variations</span>`:''}</div>`
 }
 function galleryCard(x){

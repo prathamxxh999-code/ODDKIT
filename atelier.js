@@ -8,6 +8,7 @@ function present(root,off,spec){
  if(['fab','icon-button','loading-button','split-button'].includes(spec.id))root.querySelectorAll('button.primary').forEach(b=>b.removeAttribute('style'))
  const style=document.createElement('style')
  let {id,back,ink,selector,from,css}=spec;const consoles={section:['#171c1d','path'],shell:['#17191d','.tape'],footer:['#242220','.orbitMark'],grid:['#222326','.pads button'],stack:['#1f1e25','.files button'],header:['#152520','output'],container:[back,'.lens']};if(consoles[id]){[back,selector]=consoles[id];css=''}
+ if(root.querySelector('.lab')){css='';selector='.visual';back=({color:'#171b25',typography:'#242126',spacing:'#182036',radius:'#4c362e',shadow:'#877365',motion:'#1b2f2a','joy-swatches':'#211927'})[id]}
  style.textContent=`
  main,.kit-stage{overflow-x:clip;min-height:258px!important;background:${back}!important;padding:clamp(11px,4vw,20px)!important;overflow-wrap:anywhere}
  .kit{--accent:${ink};--line:#ffffff36;--paper:#232427;--soft:#ffffff16;--muted:#ceced3;color:#fafafa;font:14px/1.48 system-ui;accent-color:var(--accent)}
@@ -28,7 +29,7 @@ function present(root,off,spec){
  const media=matchMedia('(prefers-reduced-motion:reduce)')
  let last=0,anims=[]
  function animate(e){
- if(e&&root.matches(':focus-within')&&e.type==='pointerenter')return
+ if(e.target?.matches('input,select,textarea')||root.querySelector('.lab'))return
  const now=performance.now()
  if(media.matches||e&&now-last<420)return
  last=now
@@ -37,7 +38,7 @@ function present(root,off,spec){
  anims=nodes.slice(0,40).map((el,i)=>el.animate([{transform:e&&el.matches('button,a,input,summary')?'scale(.97)':from,opacity:e?.type==='focusin'?.84:.3},{transform:getComputedStyle(el).transform,opacity:getComputedStyle(el).opacity}],{duration:e?460:680,delay:Math.min(i*42,320),easing:'cubic-bezier(.18,.8,.2,1.09)'}))
  }
  const ctrl=new AbortController()
- for(const name of ['pointerenter','focusin','change'])root.addEventListener(name,animate,{signal:ctrl.signal})
+ for(const name of ['click','change'])root.addEventListener(name,animate,{signal:ctrl.signal})
  if(['color','typography','spacing','radius','shadow','motion'].includes(id)){
  root.querySelectorAll('.row').forEach(row=>{
  const code=row.querySelector('code')
@@ -46,7 +47,6 @@ function present(root,off,spec){
  row.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();row.click()}}
  })
  }
- animate()
  return ()=>{guard.disconnect();ctrl.abort();anims.forEach(a=>a.cancel());style.remove();if(typeof off==='function')off()}
 }
 ;(function(D){
