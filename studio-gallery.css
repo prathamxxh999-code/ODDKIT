@@ -12,7 +12,15 @@
 #main .shotDesk{margin-top:14px}
 #main .shotDesk .stack{gap:12px}
 #product[aria-busy=true]{opacity:.68}
-@media(min-width:941px){.shotDesk section{max-width:min(100%,84vh);margin-inline:auto;width:100%}}
+
+.studioBar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.studioBar .shotUpload{margin:0;max-width:100%}
+.studioBar #artLabel{max-width:clamp(100px,12vw,180px)}
+#main .shotDesk{gap:18px;margin-top:16px}
+.shotDesk section{width:100%;margin:0}
+@media(min-width:941px){#main .shotDesk{grid-template-columns:minmax(0,1fr) clamp(270px,27%,340px)}}
+@media(max-width:600px){.studioBar .deviceRail{width:100%;gap:4px;justify-content:space-between}.studioBar .deviceRail button{padding-inline:clamp(4px,2vw,10px);flex:1}.studioBar .shotUpload{width:100%}.studioBar #artLabel{max-width:none}#main .shotDesk{margin-top:12px}}
+
 @media(max-width:600px){#presets{gap:5px}#presets b,#presets small{font-size:11px;padding-inline:1px}.deviceRail button{padding:6px 10px;font-size:12px}#presets img{aspect-ratio:1.4}}
 
 .heroTools,.heroNeighbors{display:flex;align-items:center;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-bottom:18px}.heroNeighbors{margin:0}.heroNeighbors a{min-width:44px;justify-content:center;text-decoration:none}.heroTools select{min-width:144px}#main:has(.heroTools) .grid{grid-template-columns:repeat(auto-fill,minmax(min(390px,100%),1fr))}#main:has(.heroTools) .thumb{aspect-ratio:1.64}#main:has(.heroTools) .card{border-radius:17px}@media(max-width:580px){.heroNeighbors{width:100%}.heroTools select{width:100%}}
