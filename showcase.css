@@ -1,0 +1,26 @@
+.card .meta button.liked svg{animation:popChip .35s var(--curve)}
+@media(max-width:780px){
+ .glyphInspector #large{padding:8px;align-content:center}
+ .glyphInspector #large svg{max-height:72px}
+ #icons .glyphInspector .controls{grid-template-columns:1fr minmax(72px,1.35fr) 1fr;gap:6px;padding:8px}
+ #icons .glyphInspector .controls label:nth-child(4){grid-column:span 2;grid-row:2}
+ #icons .glyphInspector .controls label{font-size:.69rem}
+ #icons .glyphInspector .controls select{font-size:.75rem;padding:0 4px}
+ #icons .glyphInspector .controls input[type=range]{height:44px}
+ #icons .glyphInspector .tools{display:grid;grid-template-columns:1fr 1.22fr;gap:6px;padding:7px}
+ #icons .glyphInspector .tools button{gap:5px;min-width:0;white-space:nowrap;font-size:clamp(.7rem,3.3vw,.82rem);padding-inline:2px}
+ .atlasLayout .glyphCredit{margin-bottom:7px;font-size:.73rem}
+ .atlasLayout .glyphInspector{grid-template-columns:29% minmax(0,1fr)}
+ .atlasTitle a{min-height:40px}
+ .atlasChips button{min-height:44px}
+ .glyphInspector .tools button svg{height:15px;width:15px}
+ .atlasLayout #choices button{height:76px}
+ .atlasLayout .catalog{padding-bottom:40px}
+ .atlasTitle h1{font-size:1.48rem}
+ .kitScene .pile{scale:.84}
+}
+@media(max-width:360px){.atlasLayout .glyphInspector{grid-template-columns:25% minmax(0,1fr)}#icons .glyphInspector .controls label{font-size:.65rem}.atlasTitle>span{order:3}.atlasTitle{gap:4px}.atlasTitle a{padding-inline:6px;font-size:.75rem}}
+
+.glyphMotion{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.8rem;color:var(--muted);padding:0 14px 10px;grid-column:1/-1}.glyphMotion select{width:58%;font-size:.82rem} @media(max-width:780px){.glyphMotion{padding:0 9px 4px}.glyphMotion select{min-height:40px;width:68%}}
+
+.home main:has(.dirlinks) .sectionhead{margin:4px 0 0;gap:12px}.home main:has(.dirlinks) .sectionhead h2{font-size:clamp(1.25rem,1.9vw,1.65rem)}.home main:has(.dirlinks) .sectionhead span{font-size:.85rem}.home .dirlinks{padding:8px 0;margin:5px 0}.home #dirGrid h2{margin-top:18px}

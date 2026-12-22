@@ -1,0 +1,23 @@
+aside nav a{margin-block:0 4px;min-height:44px;padding:9px 12px;gap:12px;border-radius:11px;transition:background-color .15s,color .15s}
+aside nav a:hover svg,aside nav a svg{rotate:0deg;transform:none;flex:none}
+aside nav a:not(.on):is(:hover,:focus-visible){background:#212127;color:white}
+aside nav a.on:hover{background:#272b1a}
+main:has(.mixbench) .sectionhead{align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+main:has(.mixbench) .sectionhead button{font-size:.81rem;padding-inline:10px}
+.mixbench{grid-template-columns:minmax(0,1fr) minmax(265px,29%);gap:14px}
+#mixControls{border-radius:16px;background:#16161b;gap:10px;padding:13px}
+#mixControls label{font-size:.78rem;gap:4px}
+#mixControls select,#mixControls input{font-size:.85rem;min-height:38px;padding-inline:8px}
+#mixControls input[type=color]{padding:0;height:38px}
+#mixLive iframe{height:clamp(360px,49vh,450px)}
+.mixGrid button{padding:0;border-radius:15px;isolation:isolate;height:208px}
+.mixGrid button span{position:absolute;inset:auto auto 9px 10px;padding:6px 10px;border-radius:7px;background:#111118e8;color:white;font-size:.77rem;letter-spacing:0}
+.mixGrid button:hover{outline:1px solid #aaa;outline-offset:2px}
+.mixButtons{justify-content:flex-end;gap:8px}
+.mixButtons button:first-child{margin-inline-end:auto}
+.remixSelect label{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px}
+main:has(.mixbench) .intro{margin:15px 0 10px}
+@media(max-width:940px){.mixbench{grid-template-columns:1fr}#mixControls{grid-template-columns:repeat(4,minmax(0,1fr))}#mixLive iframe{height:340px}}
+@media(max-width:620px){#mixControls{grid-template-columns:repeat(2,minmax(0,1fr))}.remixSelect select{min-width:0;width:100%}.mixButtons{justify-content:start}.mixButtons button:first-child{margin:0}.mixButtons button{flex:auto}#mixLive iframe{height:300px}#mixControls select{min-height:44px}}
+
+#mixControls button{align-self:end;min-height:42px}#mixControls input[type=range]{height:39px}#mixControls label{align-content:end}.mixGrid button[aria-pressed=true]{outline-color:var(--accent)}

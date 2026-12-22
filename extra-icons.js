@@ -1,0 +1,134 @@
+(()=>{
+  // Compose repeatable geometry on the same 24-unit grid as the SVG editor.
+  const ring=(cx,cy,r)=>`M${cx-r} ${cy}a${r} ${r} 0 1 0 ${r*2} 0a${r} ${r} 0 1 0 -${r*2} 0Z`
+  const box=(x,y,w,h,r=2)=>`M${x+r} ${y}h${w-2*r}q${r} 0 ${r} ${r}v${h-2*r}q0 ${r} -${r} ${r}h-${w-2*r}q-${r} 0 -${r} -${r}v-${h-2*r}q0 -${r} ${r} -${r}Z`
+  const disc=ring(12,12,9.5)
+  const bubble='M3 21L4 15Q2 13 2 10Q2 3 12 3Q22 3 22 10Q22 18 12 18Q10 18 8 17Z'
+  const cloud='M6 15C0 15 1 7 6 7C7 0 17 1 18 8C23 7 24 15 18 15'
+  inksets['ink-chat']={
+    Chat:bubble+'M7 10h.2M12 10h.2M17 10h.2',
+    Envelope:box(2,5,20,14,3)+'M3 7L10 12Q12 14 14 12L21 7',
+    Call:'M5 3L9 8L6 11Q8 15 13 17L16 14L21 18Q20 22 16 21Q5 18 3 8Q2 5 5 3Z',
+    Send:'M2 9L22 2L16 22L11 14L2 9ZM11 14L16 9',
+    Mention:ring(11,12,4)+'M15 8V14C15 19 22 17 22 11C22 5 16 2 12 2C6 2 2 6 2 12C2 20 10 24 17 21',
+    Voice:'M3 10V14M7 6V18M12 3V21M17 8V16M21 10V14',
+    Threads:'M2 4H16V14H8L4 18V14H2ZM20 8H22V18H20V22L16 18H10',
+    Read:'M2 12L7 17L16 7M11 15L13 17L22 7',
+    Reply:'M11 5L2 12L11 19V14Q18 14 22 19Q21 9 11 9Z',
+    Forward:'M13 5L22 12L13 19V14Q6 14 2 19Q3 9 13 9Z',
+    Inbox:'M2 13L6 5H18L22 13V20H2ZM2 13H8Q12 19 16 13H22',
+    Draft:'M19 12V21H4V4H12M10 11L18 3L21 6L13 14L9 15ZM16 5L19 8',
+    Contact:box(5,2,16,20,3)+ring(13,9,2.5)+'M9 17Q13 11 17 17M3 7H6M3 12H6M3 17H6',
+    Channel:'M9 3L5 21M18 3L14 21M4 9H22M2 15H20',
+    Attachment:'M10 13L16 7Q19 5 20 7Q22 9 20 11L11 20Q7 24 3 20Q0 17 4 13L14 3M8 16L15 9',
+    Broadcast:ring(12,12,2)+'M7 8Q4 12 7 16M17 8Q20 12 17 16M4 5Q-1 12 4 19M20 5Q25 12 20 19',
+    Poll:bubble+'M8 12V10M12 12V7M16 12V9',
+    Translate:'M2 6H15M8 3V6M12 6Q11 13 3 17M5 10L10 15M12 21L17 10L22 21M14 17H20',
+    Unread:'M14 5H4Q2 5 2 8V17Q2 20 5 20H19Q22 20 22 17V12M3 8L12 14L16 11'+ring(19,6,3),
+    Support:'M3 15V11A9 9 0 0 1 21 11V16Q21 21 15 21H12M3 10H7V17H4Q3 17 3 15M21 10H17V17H21'
+  }
+  inksets['ink-travel']={
+    Pin:'M12 22C11 21 4 14 4 10A8 8 0 1 1 20 10C20 14 13 21 12 22Z'+ring(12,10,3),
+    Compass:disc+'M7 17L10 10L17 7L14 14ZM10 10L14 14',
+    Flight:'M10 5Q12 -1 14 5V9L22 14V16L14 14V18L16 20V22L12 21L8 22V20L10 18V14L2 16V14L10 9Z',
+    Map:'M2 5L9 2L15 5L22 2V19L15 22L9 19L2 22ZM9 2V19M15 5V22',
+    Train:box(5,2,14,17,4)+'M5 11H19M12 5V11M9 15H9.4M15 15H15.4M8 19L5 22M16 19L19 22',
+    Route:ring(5,18,2.5)+ring(19,6,2.5)+'M16 6H9Q5 6 5 9Q5 12 9 12H16Q20 12 20 15Q20 18 16 18H8',
+    Globe:disc+'M3 12H21M12 2.5Q4 12 12 21.5Q20 12 12 2.5',
+    Suitcase:box(4,6,16,14,3)+'M9 6V2H15V6M8 10V16M16 10V16M7 20V22M17 20V22',
+    Locate:ring(12,12,7)+ring(12,12,2)+'M12 2V5M12 19V22M2 12H5M19 12H22',
+    Navigate:'M3 12L21 3L13 21L11 14Z',
+    Mountain:'M2 20L11 3L16 13L18 10L22 20ZM7 11L10 13L12 11L15 13',
+    Camp:'M3 21L14 3M21 21L10 3M2 21H22M9 21L12 15L15 21',
+    Car:'M4 18Q2 18 2 16V13L6 5H18L22 13V16Q22 18 20 18H4ZM4 10H20M6 14H8M16 14H18M5 18V21M19 18V21',
+    Bicycle:ring(5.5,16,3.5)+ring(18.5,16,3.5)+'M5.5 16L10 8H16L12 16H5.5M12 16L8 5H6M18.5 16L15 4H19',
+    Ferry:'M3 14L12 10L21 14L18 19M6 19L3 14M7 12V6H17V12M12 6V2M12 11V17M2 21Q5 18 9 21Q12 18 15 21Q19 18 22 21',
+    Hotel:'M3 21V3H16V21M16 11H21V21M2 21H22M7 8H8M11 8H12M7 12H8M11 12H12M8 21V16H11V21',
+    Signpost:'M12 2V5M12 10V13M12 18V22M4 5H18L21 7.5L18 10H4ZM20 13H6L3 15.5L6 18H20Z',
+    Passport:box(4,2,16,20)+ring(12,10,4)+'M8 10H16M12 6Q10 10 12 14Q14 10 12 6M9 18H15',
+    Flag:'M5 22V4C10 -1 14 9 21 4V14C14 19 10 9 5 14',
+    Bridge:'M2 17H22M5 4V21M19 4V21M2 12Q4 10 5 6Q12 18 19 6Q20 10 22 12M9 11V17M15 11V17'
+  }
+
+  inksets['ink-media']={
+    Play:disc+'M10 8L16 12L10 16Z',
+    Headphones:'M3 14V11Q3 3 12 3Q21 3 21 11V14'+box(3,12,5,9)+box(16,12,5,9),
+    Music:ring(6,18,3)+ring(17,16,3)+'M9 18V5L20 3V16M9 9L20 7',
+    Film:box(2,4,20,16)+'M6 4V20M18 4V20M2 9H6M2 15H6M18 9H22M18 15H22M6 12H18',
+    Microphone:box(9,2,6,12,3)+'M5 11Q5 18 12 18Q19 18 19 11M12 18V22M9 22H15',
+    Volume:'M2 9H6L12 4V20L6 15H2ZM16 9Q19 12 16 15M19 5Q25 12 19 19',
+    Camera:'M3 7H7L9 4H15L17 7H21Q22 7 22 9V18Q22 20 20 20H4Q2 20 2 18V9Q2 7 3 7Z'+ring(12,13,4),
+    Equalizer:'M4 10V14M8 6V18M12 3V21M16 10V14M20 7V17',
+    Pause:disc+'M9 8V16M15 8V16',
+    Record:disc+ring(12,12,4),
+    Stop:disc+box(8,8,8,8,1),
+    Next:'M5 5L15 12L5 19ZM19 5V19',
+    Previous:'M19 5L9 12L19 19ZM5 5V19',
+    Loop:'M3 13V10Q3 6 7 6H19M16 3L19 6L16 9M21 11V14Q21 18 17 18H5M8 15L5 18L8 21',
+    Shuffle:'M3 7H6Q9 7 12 12Q15 17 18 17H21M18 14L21 17L18 20M3 17H6Q8 17 10 14M14 10Q16 7 18 7H21M18 4L21 7L18 10',
+    Mute:'M2 9H6L12 4V20L6 15H2ZM16 9L22 15M22 9L16 15',
+    Podcast:ring(12,10,2.5)+'M10 16Q12 14 14 16L13 22H11ZM7 14Q3 5 12 4Q21 5 17 14M5 17A9.5 9.5 0 1 1 19 17',
+    Video:box(2,5,13,14,3)+'M15 10L22 6V18L15 14Z',
+    Captions:box(2,5,20,14)+'M10 10Q6 8 6 12Q6 16 10 14M18 10Q14 8 14 12Q14 16 18 14',
+    Mixer:'M5 3V13M5 19V21M12 3V6M12 12V21M19 3V11M19 17V21'+ring(5,16,2.5)+ring(12,9,2.5)+ring(19,14,2.5)
+  }
+  inksets['ink-status']={
+    Verified:'M12 2L16 4L20 5L21 10L22 13L19 16L18 20L14 21L11 22L7 20L4 19L3 15L2 11L4 8L6 4ZM8 12L11 15L16 9',
+    Warning:'M10 5Q12 1 14 5L22 19Q23 21 20 21H4Q1 21 2 19ZM12 10V14M12 17v.3',
+    Loading:'M12 2V6M18 6L16 8M22 12H18M19 19L16 16M12 22V18M5 19L8 16M2 12H6M5 5L8 8',
+    Error:'M8 2H16L22 8V16L16 22H8L2 16V8ZM9 9L15 15M15 9L9 15',
+    Pending:'M5 3H19M5 21H19M7 3V7L11 12L7 17V21M17 3V7L13 12L17 17V21M10 18H14',
+    Success:disc+'M7 12L10 15L17 8',
+    Offline:'M3 3L21 21M9 5Q16 3 22 9M2 9L5 7M5 13Q8 10 11 11M16 11L19 13M9 17Q12 15 15 17M12 20v.3',
+    Private:box(4,10,16,12,3)+'M7 10V7A5 5 0 1 1 17 7V10M12 15V17',
+    Info:disc+'M12 7V7.4M10 11H12V17M10 17H14',
+    Help:disc+'M9 9Q9 6 12 6Q15 6 15 9C15 12 12 11 12 14M12 17v.3',
+    Blocked:disc+'M5.5 5.5L18.5 18.5',
+    Sync:'M21 4V10H15M21 10A9.2 9.2 0 0 0 4 8M3 20V14H9M3 14A9.2 9.2 0 0 0 20 16',
+    Active:disc+'M5 12H8L10 8L13 16L15 12H19',
+    Scheduled:disc+'M12 6V12L16 15',
+    Unlocked:box(4,10,16,12,3)+'M7 10V7A5 5 0 0 1 16 4M12 15V17',
+    Signal:'M3 20V18M9 20V13M15 20V8M21 20V3',
+    Battery:box(2,6,17,12)+'M22 10V14M5 10V14M9 10V14M13 10V14',
+    Notification:'M4 17Q6 15 6 10Q6 4 12 4Q18 4 18 10Q18 15 20 17ZM9 20Q12 23 15 20M12 2V4',
+    Priority:'M5 18L12 11L19 18M5 11L12 4L19 11',
+    Bug:'M5 9H19M6 9V15Q6 21 12 21Q18 21 18 15V9M12 13V21M9 9V5Q12 2 15 5V9M8 2L10 4M16 2L14 4M2 13H6M18 13H22M3 19L6 17M21 19L18 17'
+  }
+  inksets['ink-weather']={
+    Sun:ring(12,12,5)+'M12 2V4M12 20V22M2 12H4M20 12H22M5 5L6.5 6.5M17.5 17.5L19 19M5 19L6.5 17.5M17.5 6.5L19 5',
+    Moon:'M21 15Q17 24 8 20C-2 15 3 2 12 3C8 10 15 17 21 15ZM18 3V9M15 6H21',
+    Rain:cloud+'M8 17L6 21M13 17L11 21M18 17L16 21',
+    Lightning:'M14 2L4 14H11L10 22L20 9H13Z',
+    Wind:'M2 8H11C16 8 15 2 12 2Q9 2 9 5M4 12H19C23 12 23 6 19 6Q17 6 17 8M2 16H12Q16 16 15 20Q13 23 10 20',
+    Snow:'M12 2V22M3 7L21 17M3 17L21 7M9 4L12 7L15 4M9 20L12 17L15 20M3 10L7 9L6 5M3 14L7 15L6 19M21 10L17 9L18 5M21 14L17 15L18 19',
+    Thermometer:'M9 14V5A3 3 0 0 1 15 5V14A5 5 0 1 1 9 14ZM12 9V17M18 6H21M18 10H20'+ring(12,17,1.5),
+    Umbrella:'M2 13A10 10 0 0 1 22 13Q19 11 17 13Q12 11 7 13Q5 11 2 13ZM12 12V19Q12 22 9 22Q7 22 7 20M7 13Q7 6 12 3Q17 6 17 13',
+    Cloud:'M7 19Q2 19 2 14Q2 10 6 10A6 6 0 0 1 18 9Q22 10 22 14Q22 19 17 19Z',
+    Storm:cloud+'M13 11L9 17H14L11 22',
+    Drizzle:cloud+'M6 18v.3M10 21v.3M14 18v.3M18 21v.3',
+    Fog:cloud+'M3 18H14M17 18H21M6 21H19',
+    Sunrise:'M2 17H22M5 21H19M6 17A6 6 0 0 1 18 17M12 8V2M9 5L12 2L15 5M3 9L5 11M21 9L19 11',
+    Sunset:'M2 17H22M5 21H19M6 17A6 6 0 0 1 18 17M12 2V8M9 5L12 8L15 5M3 9L5 11M21 9L19 11',
+    Humidity:'M12 2C10 6 5 10 5 15A7 7 0 1 0 19 15C19 10 14 6 12 2ZM9 14Q8 17 12 18',
+    Rainbow:'M2 17V15A10 10 0 0 1 22 15V17M6 17V15A6 6 0 0 1 18 15V17M10 17V15A2 2 0 0 1 14 15V17',
+    Tornado:'M2 4H22M6 8H20M4 12H16M8 16H15M11 20H14',
+    Waves:'M2 6Q5 3 9 6Q12 9 15 6Q18 3 22 6M2 12Q5 9 9 12Q12 15 15 12Q18 9 22 12M2 18Q5 15 9 18Q12 21 15 18Q18 15 22 18',
+    Hail:cloud+ring(6,19,1.3)+ring(12,20,1.3)+ring(18,19,1.3),
+    Windsock:'M4 2V22M4 4L21 7V12L4 15ZM9 5V14M15 6V13M2 22H7'
+  }
+  for(const [id,title,tint,ink,radius,subject] of [
+    ['ink-chat','Conversation icons','#ffb7d6','#601e46','50%','messages, calls and collaboration'],
+    ['ink-travel','Wayfinding icons','#b4e797','#184330','9px','maps, transport and travel'],
+    ['ink-media','Playback icons','#34324d','#fbff97','15px','media, music and audio'],
+    ['ink-status','Status icons','#ffcf8c','#64331a','50%','states, validation and system alerts'],
+    ['ink-weather','Weather icons','#a4ddff','#153867','12px','forecasts, climate and weather']
+  ]){
+    const map=inksets[id]
+    special(id,title,'Icons',Object.keys(map),'Customize stroke, size and color for '+subject+'.','svg vector '+subject+' '+Object.keys(map).join(' '))
+    const x=by(id)
+    x.info=x.variants.length+' SVGs'
+    x.bg=tint
+    x.cover=`<div class="tiles">${Object.values(map).slice(0,8).map(path=>`<span style="background:${id==='ink-media'?'#ffffff12':'#ffffff80'};color:${ink};border-radius:${radius}"><svg width="26" height="26" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="${path}"/></svg></span>`).join('')}</div>`
+  }
+})()
+

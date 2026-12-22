@@ -1,0 +1,61 @@
+main .card .thumb.editorial{display:block;position:relative;isolation:isolate;overflow:hidden;container-type:inline-size;text-align:start;line-height:1.1;color:white;font-family:'DM Sans',system-ui,sans-serif}
+.editorial .photo{position:absolute;inset:0;z-index:-2;background-image:url(editorial.jpg);background-size:201% 201%;background-repeat:no-repeat}
+.scene-store .photo{background-position:left top}
+.scene-identity .photo{background-position:right top}
+.scene-launch .photo{background-position:left bottom}
+.scene-navigation-kit .photo{background-position:right bottom}
+.airTitle,.bloom{position:absolute;inset-inline-start:6%;top:10%;height:80%;display:flex;flex-direction:column;align-items:start}
+.airTitle small,.bloom small,.axis,.wayTitle span,.passCard small,.specFont small{font:560 clamp(7px,2.4cqw,11px)/1.4 'Courier New',monospace;letter-spacing:.07em}
+.airTitle b{font-size:min(16cqw,60px);font-weight:730;letter-spacing:-.085em;line-height:.88;margin-top:3cqw}
+.buyTag,.wayGo{position:absolute;bottom:8%;right:6%;border-radius:40px;font-weight:650;color:#201611;background:#fffdf6;font-size:4cqw;display:flex;align-items:center;gap:3cqw;padding:1.5cqw 1.5cqw 1.5cqw 4cqw}
+.buyTag i,.wayGo{display:grid;place-items:center;border-radius:50%;background:#16161b;color:#fff;width:7cqw;height:7cqw;font:450 5cqw/1 system-ui;transition:rotate .32s}
+.card:hover .buyTag i{rotate:90deg}
+.bloom{color:#471c0c}
+.bloom b{margin:auto 0;font:normal min(15cqw,58px)/.86 Georgia,serif;letter-spacing:-.07em}
+.bloom span{font-size:3.1cqw;border-block-end:1px solid;padding-bottom:3px;font-weight:600}
+.passCard{position:absolute;top:50%;right:6%;transform:translateY(-50%);width:44%;padding:4cqw;display:grid;gap:3cqw;background:#cbe5ff1f;border:1px solid #ffffff4a;box-shadow:0 8px 24px #01112d33,inset 0 1px #ffffff1c;border-radius:5cqw;backdrop-filter:blur(15px)}
+.passCard>div{display:flex;justify-content:space-between;align-items:center}
+.passCard strong{font-size:6.8cqw;letter-spacing:-.045em;font-weight:530}
+.passDots i{height:8cqw;width:7.7cqw;border-radius:1.7cqw;background:#ffffff16;border:1px solid #ffffff36;display:grid;place-items:center}
+.passDots i:before{content:'';background:#fff;border-radius:50%;width:1.6cqw;height:1.6cqw}
+.accessBtn{background:white;color:#142241;border-radius:2cqw;padding:2.3cqw;font-size:3.2cqw;font-weight:600}
+.accessBtn span{transition:translate .25s}
+.card:hover .accessBtn span{translate:3px}
+.scene-navigation-kit:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 36%,#071909bb);z-index:-1}
+.wayNav{position:absolute;top:8%;left:5%;right:5%;display:flex;align-items:center;gap:4cqw;background:#141b18a8;backdrop-filter:blur(12px);padding:2.4cqw 4cqw;border-radius:8cqw;border:1px solid #ffffff42}
+.wayNav strong{margin-right:auto;font-size:4.4cqw;letter-spacing:-.04em}
+.wayNav small{font-size:2.9cqw}
+.wayTitle{position:absolute;bottom:10%;left:6%;font-size:8.7cqw;letter-spacing:-.06em;font-weight:530}
+.wayTitle span{display:block;margin-top:1.5cqw}
+.wayGo{background:#ffffff28;backdrop-filter:blur(10px);border:1px solid #ffffffaa;padding:0;width:10cqw;height:10cqw;bottom:11%}
+.card:hover .wayGo{rotate:45deg}
+.scene-insights{background:radial-gradient(ellipse at 90% 0%,#303629,transparent 60%),#141814}
+.chartText{position:absolute;inset:10% 7% auto;font-weight:530;font-size:min(10cqw,38px);letter-spacing:-.055em}
+.chartText small{display:block;font-size:3.4cqw;color:#c9d1ca;letter-spacing:0;margin-bottom:1.4cqw}
+.chartText i{display:inline-block;vertical-align:middle;font:530 3cqw/1.5 system-ui;letter-spacing:0;color:#d2ff70;background:#d2ff701c;border-radius:20px;padding:1px 2cqw}
+.chartLines{position:absolute;bottom:12%;width:100%;height:54%;background:repeating-linear-gradient(to right,#ffffff12 0 1px,transparent 1px 10%)}
+.axis{position:absolute;bottom:4%;inset-inline:6%;display:flex;justify-content:space-between;color:#a6ad9e}
+.scene-starter{background:#c4bdfa radial-gradient(#6657aa66 .7px,transparent 1px) 0 0/12px 12px}
+.designSheet{position:absolute;inset:13% 12%;display:grid;grid-template-columns:1fr 1.16fr;grid-template-rows:1.6fr 1fr;gap:2cqw;transform:rotate(-5deg)}
+.designSheet>div{color:#171429;background:#fdfbff;border-radius:3cqw;display:flex;align-items:center;justify-content:space-evenly;box-shadow:0 6px 12px #16033915}
+.designSheet .specFont{font:550 min(16cqw,57px)/1 Georgia,serif;flex-direction:column;letter-spacing:-.09em}
+.specFont small{font-size:2.2cqw}
+.designSheet .specColors{overflow:hidden}
+.specColors i{flex:1;height:100%;background:#3b38e8;transition:flex .32s}
+.specColors i:nth-child(2){background:#fa99cf}
+.specColors i:last-child{background:#e7ff8e}
+.card:hover .specColors i:nth-child(2){flex:2}
+.designSheet .specButton{background:#252233;color:#fff;font-size:4cqw;font-weight:550;letter-spacing:-.025em}
+.specCursor{position:absolute;left:41%;top:41%;transition:translate .55s var(--curve)}
+.specCursor svg{fill:#3532ec;color:white}
+.specCursor b{position:absolute;left:65%;top:73%;border-radius:0 8px 8px 8px;padding:4px 8px;font-size:3cqw;background:#3532ec}
+.card:hover .specCursor{translate:4cqw 3cqw}
+@media(prefers-reduced-motion:no-preference){
+.card:hover .chartLines path[stroke]{stroke-dasharray:1;animation:traceLine .92s var(--curve)}
+.card:hover .passDots i:before{animation:tapDot .36s ease-in-out}
+.passDots i:nth-child(2):before{animation-delay:.08s!important}.passDots i:nth-child(3):before{animation-delay:.16s!important}.passDots i:nth-child(4):before{animation-delay:.24s!important}
+.card:hover .bloom span{animation:inkLine .42s var(--curve)}
+}
+@keyframes tapDot{50%{scale:1.8}}
+@keyframes traceLine{from{stroke-dashoffset:1}}
+@keyframes inkLine{from{clip-path:inset(0 100% 0 0)}}
