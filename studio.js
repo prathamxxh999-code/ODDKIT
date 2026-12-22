@@ -25,6 +25,7 @@ function animate(root,v,locale,state,id){
  root.innerHTML=`<style>.scene{border-radius:20px;background:radial-gradient(circle at 60% 30%,#402878,#100d21 80%);height:240px;overflow:hidden;display:grid;place-items:center;isolation:isolate;position:relative;color:white;perspective:600px}.scene i{position:absolute;display:block;background:linear-gradient(130deg,#fbebff,#a763ff 38%,#5833db 63%,#aaf);border-radius:100%;width:24px;height:24px}.scene strong{font-size:clamp(1.6rem,8vw,3rem);letter-spacing:-.04em}.scene button{position:absolute;inset:0;width:100%;height:100%;background:transparent;border:none}.scene button:focus-visible{outline-offset:-4px}</style><div class="col"><div class="scene"><strong>${titles[type]}</strong><button aria-label="Replay motion"></button></div><div class="row" style="justify-content:center"><button>Replay</button><button>Pause</button><select aria-label="Speed"><option value=".5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option></select></div></div>`
  const scene=root.querySelector('.scene'),title=scene.firstChild,[tap,replay,pause]=root.querySelectorAll('button'),speed=root.querySelector('select'),duration=v?3600:1800
  let animations=[]
+ if(v){title.style.fontFamily="Georgia";title.style.fontStyle="italic";title.style.letterSpacing="-.05em";scene.style.background="radial-gradient(ellipse at 30% 80%,#235b63,#101622)"}
  function run(el,frames,delay=0){const a=el.animate(frames,{duration,iterations:Infinity,easing:'cubic-bezier(.45,0,.2,1)',delay});animations.push(a)}
  if(type===1||type===6){
  title.innerHTML=Array.from(title.textContent).map(c=>'<span style="display:inline-block">'+c+'</span>').join('')
@@ -37,7 +38,7 @@ function animate(root,v,locale,state,id){
  for(let i=0;i<count;i++){
  let p=document.createElement('i');scene.prepend(p);let deg=360*i/count
  p.style.zIndex=-1
- if(type===0){p.style.cssText+=';width:80px;height:80px;background:transparent;border:6px solid #b591ff;box-shadow:0 0 9px #a879ee66,inset 0 0 6px #fff7';run(p,[0,180,360].map(a=>({transform:'rotate('+(deg+a)+'deg) translate(48px) rotateX(48deg)'})))}
+ if(v&&type===0)p.style.scale=.55+i*.06;if(v&&type===2)p.style.translate=(i%2?30:-30)+'px 0';if(v&&type===4)p.style.scale='1.5 .5';if(type===0){p.style.cssText+=';width:80px;height:80px;background:transparent;border:6px solid #b591ff;box-shadow:0 0 9px #a879ee66,inset 0 0 6px #fff7';run(p,[0,180,360].map(a=>({transform:'rotate('+(deg+a)+'deg) translate(48px) rotateX(48deg)'})))}
  if(type===2){p.style.cssText+=';border-radius:2px;background:hsl('+deg+' 85% 70%);width:8px;height:14px';run(p,[{transform:'scale(0)'},{transform:'rotate('+deg+'deg) translateY(92px)',opacity:1},{transform:'rotate('+deg+'deg) translateY(130px)',opacity:0}])}
  if(type===4){p.style.cssText+=';width:55%;height:70%;filter:blur(25px);background:hsl('+(180+35*i)+' 85% 50%)';run(p,[0,180,360].map(a=>({transform:'rotate('+(a+deg)+'deg) translateX(50%)'})))}
  if(type===5){p.style.marginLeft=(i-1)*64+'px';title.style.marginTop='110px';run(p,[{transform:'translateY(0)'},{transform:'translateY(-48px)'},{transform:'translateY(0)'}],i*175)}

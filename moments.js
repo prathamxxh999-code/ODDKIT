@@ -48,7 +48,7 @@ order.splice(order.indexOf('art-0'),1,...stills.map(x=>x.id))
 artPage=function(x){
  main.insertAdjacentHTML('beforeend',`<section class="bench"><div class="line tools"><span id="dimensions">PNG · White background</span>${x.msg?'<button id="useText" class="outline push">Copy UI text</button>':''}<a class="btn solid" download="${x.id}.png" href="still-${x.still}.png">Download PNG</a></div><div style="background:white;color:#181921;text-align:center;padding:30px 16px 46px"><img id="stillDetail" style="width:min(100%,360px)" alt="${x.name}" src="still-${x.still}.png"><h2 style="color:#181921">${x.name}</h2><p style="color:#53575e">${x.msg}</p></div></section><div class="intro"><h3>More ${x.info.toLowerCase()}</h3></div><div class="grid">${stills.filter(o=>o.id!==x.id&&o.info===x.info).map(card).join('')}</div>`)
  if(x.msg)$('#useText').onclick=()=>copy([x.name,x.msg,x.action].join('\n'))
- let img=$('#stillDetail');img.onload=()=>$('#dimensions').textContent='PNG · '+img.naturalWidth+' × '+img.naturalHeight+' · White background'
+ let img=$('#stillDetail');const dimensions=$('#dimensions');img.onload=()=>dimensions.textContent='PNG · '+img.naturalWidth+' × '+img.naturalHeight+' · White background'
 }
 window.exportMoments=async function(){
  const b=$('.artFilters .push');b.disabled=true;b.textContent='Preparing…'

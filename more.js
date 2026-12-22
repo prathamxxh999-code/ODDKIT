@@ -30,7 +30,7 @@ function about(){
 }
 function backToList(){if(history.state?.kit)history.back();else location.hash='explore'}
 function saveList(){
- history.replaceState({kit:true,page,cat,type,q,sort,view,limit,genre,scroll:scrollY},'',location.href)
+ history.replaceState({kit:true,page,cat,type,q,sort,view,limit,genre,artFilter,scroll:scrollY},'',location.href)
 }
 document.addEventListener('click',e=>{
  const a=e.target.closest('a')
@@ -40,7 +40,7 @@ const originalRoute=route
 window.onhashchange=()=>{
  const s=history.state,id=location.hash.slice(1)
  if(by(id)){if(!s)history.replaceState({kit:true},'',location.href);originalRoute();return}
- if(s?.page){if(typeof cleanupStudio==="function"){cleanupStudio();cleanupStudio=null}({page,cat,type,q,sort,view,limit,genre}=s);search.value=q;menu(false);browse();scrollTo(0,s.scroll);return}
+ if(s?.page){if(typeof cleanupStudio==="function"){cleanupStudio();cleanupStudio=null}({page,cat,type,q,sort,view,limit,genre}=s);artFilter=s.artFilter||'All';search.value=q;menu(false);browse();scrollTo(0,s.scroll);return}
  originalRoute()
 }
 function narrow(){search.placeholder=innerWidth<660?'Search resources':'Search components, UI kits, icons...';if(innerWidth>1100)menu(false)}

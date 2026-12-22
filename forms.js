@@ -126,7 +126,7 @@ add(2,'file-upload','File upload','Select local images and validate format and s
 },['disabled','error'],'Files stay local. A real upload endpoint must verify content and size independently.')
 
 add(2,'otp-input','OTP input','Paste a six-digit verification code or use one-time-code autofill.',['Spaced','Compact'],function(root,variant,locale,state){
- root.innerHTML=`<div class="box col"><label for="otp">One-time code</label><input id="otp" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" dir="ltr" style="font:600 1.3rem monospace;letter-spacing:${variant?'.1em':'.35em'};text-align:center;width:100%" ${state==='disabled'?'disabled':''}><small class="muted" role="status">Enter six digits</small></div>`
+ root.innerHTML=`<div class="box col"><label for="otp">One-time code</label><input id="otp" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" dir="ltr" style="font:600 ${variant?1:1.3}rem monospace;letter-spacing:${variant?'.1em':'.35em'};text-align:center;width:100%" ${state==='disabled'?'disabled':''}><small class="muted" role="status">Enter six digits</small></div>`
  const a=root.querySelector('input')
  a.oninput=e=>{
   if(e.isComposing)return
@@ -163,8 +163,8 @@ add(2,'phone-input','Phone number','Enter an international number with a calling
 },[],'The international field accepts any calling code. This example checks basic digit length only.')
 
 add(2,'form-validation','Form validation','Link an error summary to missing or invalid fields.',['On submit','On blur'],function(root,variant,locale,state){
- root.innerHTML=`<form class="box col" novalidate><div role="alert" tabindex="-1"></div><label class="col">Name<input required autocomplete="name" id="name" dir="auto"></label><label class="col">Email<input type="email" required autocomplete="email" id="email"></label><button class="primary">Validate</button></form>`
- const f=root.querySelector('form'),msg=f.firstElementChild
+ root.innerHTML=`<form class="box col" novalidate><small>${variant?"Check each field as you leave it":"Check all fields on submission"}</small><div role="alert" tabindex="-1"></div><label class="col">Name<input required autocomplete="name" id="name" dir="auto"></label><label class="col">Email<input type="email" required autocomplete="email" id="email"></label><button class="primary">Validate</button></form>`
+ const f=root.querySelector('form'),msg=f.querySelector('[role=alert]')
  function validate(submitted){
   msg.replaceChildren()
   Array.from(f.querySelectorAll('input')).forEach(a=>{

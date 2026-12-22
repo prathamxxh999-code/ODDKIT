@@ -1,0 +1,165 @@
+main .bench [hidden], main .bench[hidden],.pager [hidden]{display:none!important}
+.detailNav,.detailTabs{display:flex;align-items:center;gap:10px}
+.detailTabs{margin-bottom:12px}
+.detailTabs .types{display:flex;gap:5px}
+.detailTabs .types button{padding:0 16px}
+.detailNav .tag{overflow-wrap:anywhere;min-width:0}
+main .bench .controls.simpleControls :is(.access,label:not(:first-child)){display:none!important}
+main .bench .controls.simpleControls{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+main .bench .controls.simpleControls label:first-child{display:flex;align-items:center;gap:12px}
+.simpleControls select{min-width:150px}
+main .bench .canvas:is(.sampleboard,.reelboard,.landingboard) iframe{height:clamp(310px,42vw,565px)}
+main .bench .canvas.sampleboard iframe{height:clamp(225px,40vw,435px)}
+main .bench:has(.landingboard,.reelboard) .screenTools .outline.push{display:none}
+.screenTools button:last-child{margin-inline-start:auto}
+.screenTools button.push+button:last-child{margin-inline-start:0}
+main .bench:has(.landingboard,.reelboard) .screenTools button:last-child{margin-inline-start:auto}
+main .card .thumb:has(.stillArt){position:relative}
+main .card .thumb .stillArt{position:absolute;inset:5%;width:90%;height:90%;object-fit:contain}
+main .sectionhead,.detailNav+.intro{overflow-wrap:anywhere}
+#stage pre{max-height:65vh;overflow:auto}
+main .motionfilter,main .artFilters{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.kitDisplay{display:grid!important;grid-template-columns:1fr 40%;align-items:center;gap:4%;padding:7%;color:var(--kitInk);background:var(--kitBg);container-type:inline-size}
+.kitDisplay strong{font-size:10cqw;line-height:1;letter-spacing:-.06em}
+.kitDisplay small{display:block;margin-bottom:10px;letter-spacing:.12em;font:600 3.5cqw monospace}
+.kitDisplay img{width:100%;mix-blend-mode:multiply;transition:transform .35s}
+.card:hover .kitDisplay img{transform:rotate(-6deg) scale(1.07)}
+#mockCanvas{display:block;width:100%;border-radius:16px}
+.mockFields{display:grid;gap:14px;align-content:start}
+.mockFields label,.ideaForm label{display:grid;gap:6px;font-size:14px}
+.mockFields :is(select,input),.ideaForm textarea{width:100%;min-width:0}
+.mockFields input[type=color]{height:44px}
+.mockWrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,26%);gap:20px;align-items:start}
+.ideaForm{padding:16px;border-radius:16px;background:#18181d;border:1px solid #ffffff18;margin:0 0 16px}
+.ideaForm textarea{padding:12px;min-height:86px;resize:vertical;font:inherit}
+.ideaForm .line{margin-top:10px}
+.ideaFrame{width:100%;height:clamp(330px,42vw,580px);border:none;border-radius:14px;background:#18181d}
+@media(max-width:900px){.mockWrap{grid-template-columns:1fr}.mockFields{grid-template-columns:repeat(2,minmax(0,1fr))}.mockFields .wide{grid-column:1/-1}}
+@media(max-width:700px){
+ body:not(.home) .shell header{height:60px!important;min-height:60px;padding:8px 12px!important;gap:8px!important}
+ body:not(.home) header .search{min-width:0;flex:1;height:44px}
+ body .shell header .mobile{min-width:38px;width:38px}
+ body .shell header .solid{flex:none;width:44px;height:44px;min-height:44px;padding:0!important}
+ body .shell main{padding-inline:14px!important}
+ main .detailNav{display:grid;grid-template-columns:auto minmax(0,1fr) 44px 44px;gap:5px;align-items:center}
+ main .detailNav .tag{font-size:12px;line-height:1.15;white-space:normal;padding:5px 7px;justify-self:start}
+ main .detailNav>button:first-child{padding-inline:9px;font-size:13px}
+ main .detailNav .single{min-width:44px;width:44px}
+ main .detailNav+.intro{margin-block:12px 16px}
+ main .detailNav+.intro h1{font-size:24px;line-height:1.18}
+ main .detailNav+.intro p{font-size:14px;line-height:1.42;margin-block:6px}
+ main .detailNav+.intro .sub{font-size:12px;margin-top:6px}
+ main .detailTabs{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:10px;margin-bottom:10px}
+ main .detailTabs .types{gap:4px;justify-content:flex-start;min-width:0;width:100%}
+ main .detailTabs .types button{font-size:13px;min-height:44px;padding:0 10px!important;flex:auto}
+ main .detailTabs .jsxDownload{width:44px;min-width:44px;padding:0;justify-content:center}
+ .jsxDownload span{display:none}
+ main .bench .controls{padding:10px;gap:9px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ main .bench .controls label{min-width:0}
+ main .bench .controls.simpleControls>label:first-child{width:100%;display:grid;grid-template-columns:auto 1fr}
+ main .bench .controls.simpleControls select{width:100%;min-width:0}
+ main .bench .controls:not(.oneState):not(.simpleControls):has(#appearance) label:has(#state){grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center}
+ main #stage .screenTools{display:flex;gap:4px;flex-wrap:nowrap;padding:6px 8px}
+ main #stage .screenTools .single{width:42px;min-width:38px;min-height:44px;padding:0}
+ main #stage .screenTools .outline.push{padding:0 10px;font-size:13px;gap:6px}
+ main #stage .canvas.sampleboard iframe{height:clamp(180px,56vw,380px)}
+ main #stage .canvas.reelboard iframe{height:calc(61vw + 44px)}
+ main #stage .canvas.landingboard iframe{height:370px}
+ main .artFilters,main .motionfilter{display:flex;flex-wrap:nowrap;overflow:auto;scrollbar-width:thin;padding-bottom:5px;gap:6px;margin-bottom:12px}
+ main .artFilters button,main .motionfilter button{min-height:44px;flex:none;white-space:nowrap;font-size:13px;padding-inline:12px}
+ main .sectionhead{margin:0 0 14px;gap:8px;align-items:baseline}
+ main .sectionhead span{font-size:13px}
+ main .toolbar .types button{min-height:44px;font-size:12px}
+ main .toolbar .bar .switchView button{min-height:40px;width:33px}
+ main .card .meta{padding:11px 13px}
+ main .grid .card .meta .sub{margin-top:3px;font-size:12px}
+ main .card .expose{display:none}
+ main .grid.film .card .thumb.sample{aspect-ratio:1.65;height:auto;min-height:0}
+ main .grid.film .card .meta{position:static;background:#17171c}
+ main .card .meta a:after{inset:0}
+ main .line:has(#tryGuide){align-items:center}
+ main .line>*{min-width:0}
+ main .line button{overflow-wrap:anywhere}
+ main .ideacontrol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ main .ideacontrol label,main .ideacontrol select{min-width:0;width:100%}
+ main .ideaFrame{height:366px}
+ .mockFields input[type=file]{font-size:12px}
+ .mockFields select{font-size:14px}
+ .mockFields input,.mockFields button{min-height:44px}
+ .shell :is(input[type=search],input[type=text],textarea){font-size:16px}
+}
+@media(max-width:374px){
+ body .shell main{padding-inline:10px!important}
+ main .detailTabs .types button{font-size:12px;padding:0 5px!important}
+ main .toolbar .bar .switchView button{width:29px}
+ main .toolbar .bar{gap:4px}
+ main .toolbar .bar>button{padding-inline:7px}
+ main .toolbar .types button{font-size:11px}
+ main #stage .screenTools .single{min-width:35px;width:37px}
+}
+
+.playGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:16px}
+.playGrid article{border:1px solid #ffffff21;overflow:hidden;background:#16161c;border-radius:17px}
+.playGrid article>div{padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.playGrid article a{font-size:14px;font-weight:600}
+.playGrid button{font-size:12px}
+.playGrid iframe{display:block;width:100%;aspect-ratio:1.7;border:none}
+.playGrid iframe[data-demo^=joy-]{min-height:290px}
+main .ideaFrame+.concept{margin-top:12px;display:block}
+main .bench .canvas:is(.sampleboard,.landingboard,.reelboard){min-height:0!important;height:auto!important;padding:0!important}
+main .bench .canvas:is(.sampleboard,.landingboard,.reelboard) iframe{min-height:0!important;margin:0;display:block}
+main .bench .controls[hidden]{display:none!important}
+main .grid.film .card:has(.thumb.sample){height:auto}
+@media(max-width:700px){
+ main .grid.film .card .meta{padding:12px 14px!important;min-height:67px}
+ main .grid.film .card .thumb.sample{height:auto!important;min-height:0!important}
+ main .sectionhead{align-items:center;gap:6px 14px;flex-wrap:wrap}
+ main .sectionhead h1{margin:0}
+ .home .trend button{min-height:36px!important;font-size:12px!important;padding-inline:9px!important}
+ .home .trend{gap:6px}
+ main .line:has(>small) button{white-space:nowrap}
+ .detailTabs .types{overflow:visible}
+ .shell main .bench .canvas.sampleboard iframe{height:clamp(180px,56vw,380px)!important}
+}
+
+body .shell header .solid{display:inline-flex;align-items:center;justify-content:center}
+main .ideacontrol label{display:grid;grid-template-columns:minmax(0,1fr);max-width:100%}
+main .ideacontrol select{width:100%!important;min-width:0;max-width:none!important;padding-inline-start:10px}
+main .controls.ideacontrol label:has(select){width:100%!important;min-width:0;max-width:none}
+main .controls.ideacontrol label{white-space:nowrap}
+main .controls.ideacontrol{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto}
+@media(max-width:900px){main .controls.ideacontrol{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){
+ body .shell header .solid .wide{display:none!important}
+ body.home .shell header .solid{width:44px!important}
+ main .bench .controls select{max-width:100%}
+ main .card .thumb.spec{aspect-ratio:1.7!important;height:auto!important}
+ main .grid.film .card{min-height:0!important}
+ main .bench .controls.simpleControls>label:first-child{max-width:100%;grid-template-columns:auto minmax(0,1fr)}
+}
+main .grid .card,main .playGrid article{scroll-margin-top:88px}
+@keyframes oddReveal{from{opacity:.4;translate:0 15px;scale:.984}to{opacity:1;translate:0 0;scale:1}}
+@supports(animation-timeline:view()){
+ @media(prefers-reduced-motion:no-preference){
+  main :is(.grid .card,.playGrid article,.resourceRow:not(.columnNames)):not(:focus-within){animation:oddReveal linear both;animation-timeline:view();animation-range:entry 0% entry 35%}
+ }
+}
+@media(prefers-reduced-motion:no-preference){
+ .shell:has(.playGrid,#results .grid)::after{content:'';position:fixed;inset:auto 0 0;height:clamp(26px,6vh,65px);pointer-events:none;z-index:3;background:linear-gradient(transparent,#0b0b0ea8)}
+ main:has(.playGrid,#results .grid){padding-bottom:76px!important}
+}
+main .playGrid{grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr))}
+main .playGrid article{min-width:0}
+main .playGrid article:focus-within{border-color:var(--accent)}
+main .playGrid iframe{background:#18181c}
+main .playGrid article div a{display:flex;align-items:center;min-height:44px}
+main .mockFields .wide{min-width:0}
+@media(max-width:460px){.home .trend button{padding-inline:7px!important}}
+
+@media(max-width:700px){.home header button.solid{width:44px}main .bench .controls.ideacontrol{gap:10px}}
+@media(max-width:360px){.home .trend button{padding-inline:6px!important;font-size:11px!important}}
+@media(prefers-reduced-motion:reduce){.kitDisplay img{transition:none!important}}
+main .bench .canvas.sampleboard{background:#15151a}
+main .controls.ideacontrol .solid{min-width:0}
+
+.ideaForm [hidden],.pager [hidden],.bench [hidden],.ob-empty[hidden]{display:none!important}

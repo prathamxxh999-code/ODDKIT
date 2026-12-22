@@ -6,13 +6,14 @@ head.insertAdjacentHTML('afterend',`<div class="coverwrap"><section class="cinem
 <video loop muted playsinline preload="none" disablepictureinpicture aria-hidden="true" data-source="background.mp4"></video>
 <div class="cinemaContent"><h1>Make UI <em>less ordinary.</em></h1>
 <div id="finder"></div>
-<div class="trend"><span class="exploreIcon">${ico("sparkles",17)}</span>${['Buttons','3D icons','Motion','UI kits'].map(n=>`<button onclick="quick('${n}')">${n}</button>`).join('')}</div></div>
+<div class="trend"><span class="exploreIcon">${ico("sparkles",17)}</span>${['Heroes','3D icons','Motion','UI kits'].map(n=>`<button onclick="quick('${n}')">${n}</button>`).join('')}</div></div>
 </section></div>`)
 const film=$('video'),reduce=matchMedia('(prefers-reduced-motion:reduce)')
-let playing=read('play',!navigator.connection?.saveData)&&!reduce.matches
+let playing=read('play',!navigator.connection?.saveData&&innerWidth>700)&&!reduce.matches
 function filmIcon(){const b=$('#videoSetting');if(b)b.textContent=playing?'Pause background video':'Play background video'}
+let bannerVisible=false;new IntersectionObserver(([e])=>{bannerVisible=e.isIntersecting;syncFilm()}).observe(film.parentElement)
 function syncFilm(){
- if(!playing||document.hidden||!isHome())film.pause()
+ if(!playing||document.hidden||!isHome()||!bannerVisible)film.pause()
  else if(film.paused){if(!film.src)film.src=film.dataset.source;film.muted=true;film.play().catch(filmIcon)}
  filmIcon()
 }
@@ -35,7 +36,7 @@ function arrange(){
 new MutationObserver(arrange).observe(main,{childList:true})
 addEventListener('resize',arrange)
 addEventListener('DOMContentLoaded',arrange)
-function quick(n){genre='All';if(page==='systems'&&n!=='Motion'){history.pushState(null,'','#explore');page='explore';view='grid'}if(n==='Motion'){location.hash='motion-room';return}
+function quick(n){if(n==='Heroes'){location.hash='heroes';return}if(n==='3D icons'){location.hash='objects';return}genre='All';if(page==='systems'&&n!=='Motion'){history.pushState(null,'','#explore');page='explore';view='grid'}if(n==='Motion'){location.hash='motion-room';return}
  type=n==='Buttons'?'Components':n==='3D icons'?'Icons':n;cat=n==='Buttons'?3:0;q=search.value=n==='3D icons'?'3D':'';limit=18;browse()
 }
 const universalData=()=>Object.entries({'Design systems':systems,'Motion inspiration':refs,...moreLinks}).flatMap(([group,rows])=>rows.filter(row=>q.trim()&&q.toLowerCase().trim().split(/\s+/).every(t=>(group+' '+row.join(' ')).toLowerCase().includes(t))))

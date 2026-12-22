@@ -136,7 +136,7 @@
       html:has(.surface[open]),body:has(.surface[open]){overflow:hidden}
     </style>
     <div class="col" style="align-items:center">
-      <button class="primary" aria-haspopup="dialog">${trigger}${command?' ⌘ K':''}</button>
+      <button class="primary" aria-haspopup="dialog">${trigger}${command?' ⌘ K':''} ${variant?({dialog:'· Review',drawer:'←',sheet:'↔', 'command-palette':'· Compact'})[id]:''}</button>
       <p role="status"></p>
       <dialog class="surface main" aria-labelledby="label"><div class="col">
         <div class="row" style="justify-content:space-between"><h3 id="label">${title}</h3><button aria-label="Close" style="min-width:44px">×</button></div>
@@ -212,7 +212,7 @@
       .floater button{width:100%;text-align:start;border-color:transparent;display:block}
       .floater button:is(:hover,:focus){background:var(--soft)}
     </style>
-    <div class="col" style="align-items:center"><button class="primary" aria-controls="floating-panel" aria-expanded="false" ${menu?'aria-haspopup="menu"':''} ${hint?'aria-describedby="floating-panel"':''}>${label}${menu&&!context?' ▾':''}</button>
+    <div class="col" style="align-items:center"><button class="primary" aria-controls="floating-panel" aria-expanded="false" ${menu?'aria-haspopup="menu"':''} ${hint?'aria-describedby="floating-panel"':''}>${menu&&variant?'Edit actions':label}${menu&&!context?' ▾':menu?'':variant?' ↑':' ↓'}</button>
     <div class="floater" popover="manual" id="floating-panel" role="${hint?'tooltip':menu?'menu':'region'}" aria-label="${label}">
     ${hint?'Only invited people can edit.':menu?actions.map(a=>'<button role="menuitem" tabindex="-1">'+a+'</button>').join(''):'<strong>Design library</strong><p class="muted">12 files · Private</p><button>Done</button>'}
     </div><p role="status"></p></div>`;

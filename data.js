@@ -7,7 +7,7 @@ add(7,'table','Data table','Sort, filter, select and inspect transactions in a s
     .ledger td{height:max(4rem,48px)}
     .ledger{overflow-anchor:none;scroll-padding-block-start:max(3rem,48px)}
     .ledger th{background:var(--paper);position:sticky;top:0;z-index:1}
-    .ledger button{border:none;background:none;padding-inline:.35rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .ledger button[data-id]{white-space:normal;overflow-wrap:anywhere;text-align:start;line-height:1.15;font-size:.83rem}.ledger button{border:none;background:none;padding-inline:.35rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .ledger td button{text-decoration:underline;text-underline-offset:.2rem}
     .ledger label{display:grid;place-items:center;min-height:44px}
     .ledger tr:has(input:checked){background:var(--soft)}
@@ -92,7 +92,7 @@ add(7,'table','Data table','Sort, filter, select and inspect transactions in a s
 add(7,'list','List','Select files individually or as a collection.', ['Files','Compact','Reading list'],function(root,variant,locale,state){
   const items=variant===2?['The art of type','Visual rhythm','Designing for change']:['Research notes.pdf','Brand colors.css','Icons.svg']
   root.innerHTML=`<section class="box col"><div class="row"><strong>${variant===2?'Read later':'Design files'}</strong><button type="button" style="margin-inline-start:auto" ${state!=='default'?'disabled':''}>Select all</button></div>
-    ${state==='empty'?'<p>Nothing saved yet.</p>':items.map((s,i)=>`<label class="row" style="min-height:44px;border-top:1px solid var(--line);padding-block:${variant===1?0:'.5rem'}"><input type="checkbox" ${state==='disabled'?'disabled':''}><span>${s}</span><small class="muted" style="margin-inline-start:auto">${[32,16,8][i].toLocaleString(locale)} ${variant===2?'min':'KB'}</small></label>`).join('')}
+    ${state==='empty'?'<p>Nothing saved yet.</p>':items.map((s,i)=>`<label class="row" style="min-height:${variant===1?44:60}px;border-top:1px solid var(--line);padding-block:${variant===1?0:'.5rem'}"><input type="checkbox" ${state==='disabled'?'disabled':''}><span>${s}</span><small class="muted" style="margin-inline-start:auto">${[32,16,8][i].toLocaleString(locale)} ${variant===2?'min':'KB'}</small></label>`).join('')}
     <small role="status"></small></section>`
   const btn=root.querySelector('button'),inputs=Array.from(root.querySelectorAll('input'))
   function update(){const n=inputs.filter(i=>i.checked).length;btn.textContent=n&&n===inputs.length?'Clear selection':'Select all';root.querySelector('small[role]').textContent=n.toLocaleString(locale)+' selected'}
@@ -177,7 +177,7 @@ function trend(root,variant,locale,state,id){
   })
   const fmt=new Intl.NumberFormat(locale), compact=new Intl.NumberFormat(locale,{notation:'compact',maximumFractionDigits:1})
   const labels=values.map((v,i)=>new Date(Date.UTC(2026,i,1)).toLocaleDateString(locale,{month:'short',timeZone:'UTC'}))
-  root.innerHTML=`<section class="box col" style="max-width:${spark?'24rem':'34rem'};gap:.6rem;overflow-wrap:anywhere">
+  root.innerHTML=`<section class="box col" style="max-width:${variant?'25rem':spark?'24rem':'34rem'};gap:.6rem;padding:${variant?'1.5rem':'1rem'};overflow-wrap:anywhere">
     <div class="row" style="justify-content:space-between"><strong>Net orders</strong>
       <select aria-label="Time span"><option value="12">Full year</option><option value="6">Last 6 months</option></select>
     </div><div role="status"></div><div class="plot"></div>
@@ -236,9 +236,9 @@ add(8,'donut','Donut chart','Compare traffic sources with labeled segments and a
   const counts=state==='zero'?[0,0,0]:state==='missing'?[58,null,15]:state==='negative'?[58,-10,15]:[58,27,15].map(n=>state==='large'?n*1e9:n)
   const names=['Search','Direct','Referral'],colors=['#774bd1','#00846f','#bd5b00']
   const fmt=new Intl.NumberFormat(locale)
-  root.innerHTML=`<section class="box col" style="overflow-wrap:anywhere"><strong>Site visits</strong>
+  root.innerHTML=`<section class="box col" style="overflow-wrap:anywhere"><strong style="text-align:${variant?'center':'start'}">Site visits</strong>
     <div class="row" style="justify-content:space-evenly;gap:1rem">
-      <div class="ring" style="width:min(100%,11rem);position:relative"></div>
+      <div class="ring" style="width:min(100%,${variant?8:11}rem);position:relative"></div>
       <div style="max-width:100%">${counts.map((v,i)=>`<label class="row" style="min-height:44px;gap:.6rem"><input type="checkbox" ${v==null||v<0?'disabled':'checked'}><span style="background:${colors[i]};width:12px;height:12px;border-radius:50%"></span>${names[i]} · ${v==null?'Missing':fmt.format(v)}</label>`).join('')}</div>
     </div><p role="status"></p></section>`
   const boxes=Array.from(root.querySelectorAll('input'))
@@ -260,8 +260,8 @@ add(8,'donut','Donut chart','Compare traffic sources with labeled segments and a
 add(8,'gauge','Gauge','Track progress toward a target on a semicircular scale.', ['Thick','Thin'],function(root,variant,locale,state){
   const value=state==='zero'?0:state==='negative'?-15:state==='large'?160:74
   const fmt=new Intl.NumberFormat(locale,{style:'percent'})
-  root.innerHTML=`<section class="box col"><strong>Target reached</strong>
-    <svg aria-hidden="true" viewBox="0 0 240 130" style="width:100%;max-width:18rem;margin:auto;${getComputedStyle(root).direction==='rtl'?'transform:scaleX(-1)':''}"><g fill="none" stroke-linecap="round" stroke-width="${variant?8:19}"><path d="M20 110a100 100 0 0 1 200 0" stroke="var(--line)"/><path d="M20 110a100 100 0 0 1 200 0" pathLength="100" stroke="var(--accent)"/></g></svg>
+  root.innerHTML=`<section class="box col"><strong style="text-align:${variant?'center':'start'}">Target reached</strong>
+    <svg aria-hidden="true" viewBox="0 0 240 130" style="width:100%;max-width:${variant?14:18}rem;margin:auto;${getComputedStyle(root).direction==='rtl'?'transform:scaleX(-1)':''}"><g fill="none" stroke-linecap="round" stroke-width="${variant?8:19}"><path d="M20 110a100 100 0 0 1 200 0" stroke="var(--line)"/><path d="M20 110a100 100 0 0 1 200 0" pathLength="100" stroke="var(--accent)"/></g></svg>
     <output style="text-align:center;font-size:1.5rem;font-weight:700"></output>
     <input aria-label="Target percentage" type="range" min="-25" max="180" value="${value}" ${state==='missing'?'disabled':''}></section>`
   const slider=root.querySelector('input'),arc=root.querySelector('path:last-child')

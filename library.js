@@ -26,14 +26,14 @@ function actions(root,v,locale,state,id){
  'icon-button':button(icon,'aria-label="Add to highlights" aria-pressed="false"'),
  'split-button':button('Save')+`<select aria-label="Save format"><option>PNG</option><option>JPG</option></select>`,
  'button-group':['Left','Center','Right'].map((x,i)=>button(x,`aria-pressed="${i===0}"`)).join(''),
- 'link-button':`<a class="btn ${!v?'primary':''}" href="#details">View details</a>`,
+ 'link-button':`<a class="btn ${!v?'primary':''}" style="${v===2?'border-radius:32px;padding-inline:24px':''}" href="#details">View details</a>`,
  'loading-button':button('Save changes'),
  fab:button('＋','aria-label="Create item"')
  })[id]}</div><p id="details" role="status" tabindex="-1"></p></div>`
  const feedback=root.querySelector('p')
  root.querySelectorAll('button,a').forEach(b=>{
  if(state==='disabled'){b.disabled=true;b.removeAttribute('href');b.setAttribute('aria-disabled','true')}
- if(id==='fab')b.style.cssText+=';border-radius:50%;width:60px;height:60px;font-size:2rem'
+ if(id==='fab'&&v===2){b.textContent='＋ Create';b.style.borderRadius='30px'}else if(id==='fab')b.style.cssText+=';border-radius:50%;width:60px;height:60px;font-size:2rem'
  if(b.getAttribute('aria-pressed')==='true')b.style.outline='2px solid var(--ink)'
  const original=b.innerHTML
  function wait(){
@@ -66,7 +66,7 @@ function layout(root,v,locale,state,id){
  split:`<label>Panel width <input type="range" min="25" max="75" value="50"></label><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${block('Files')+block('Editor')}</div>`,
  header:'<small>Workspace / Website</small><h2>Website design</h2><p>Last updated today</p>',
  section:'<section><h2>Getting started</h2><p>Choose a template to begin.</p></section>'+block('Sample content'),
- footer:'<footer class="row" style="justify-content:space-between"><strong>Studio</strong><small>© 2026 Studio</small></footer>',
+ footer:v?'<footer class="col" style="text-align:center;gap:24px"><strong>Studio</strong><small>© 2026 Studio</small></footer>':'<footer class="row" style="justify-content:space-between"><strong>Studio</strong><small>© 2026 Studio</small></footer>',
  shell:block('Studio')+`<div style="display:grid;gap:${gap}px;grid-template-columns:minmax(0,1fr) minmax(0,3fr)">${block('Menu')+block('Workspace','min-height:150px')}</div>`+block('Status')
  })[id]}</div>`
  const input=root.querySelector('input')
@@ -93,7 +93,7 @@ function content(root,v,locale,state,id){
  let n=0,t;const show=d=>{n=(n+d+3)%3;wrap.firstChild.style.filter='hue-rotate('+n*110+'deg)';wrap.querySelector('span').textContent=n+1+' / 3'}
  show(0);const [back,next,play]=wrap.querySelectorAll('button');back.onclick=()=>show(-1);next.onclick=()=>show(1);wrap.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft')show((e.key==='ArrowRight'?1:-1)*(document.dir==='rtl'?-1:1))}
  play.onclick=()=>{if(t){clearInterval(t);t=null}else t=setInterval(()=>show(1),3000);play.textContent=t?'Pause':'Play'};return ()=>clearInterval(t)
- }else if(id==='accordion'||id==='faq'){wrap.innerHTML=faq;if(v)wrap.querySelectorAll('details').forEach(d=>d.removeAttribute('name'))}
+ }else if(id==='accordion'||id==='faq'){wrap.innerHTML=(id==='faq'?'<h2>Common questions</h2>':'')+faq;if(id==='faq')wrap.querySelectorAll('details').forEach(d=>d.style.borderBottom='1px solid var(--line)');if(v)wrap.querySelectorAll('details').forEach(d=>d.removeAttribute('name'))}
  else if(id==='code-block'){
  wrap.innerHTML='<pre style="background:#19192a;padding:16px;border-radius:12px;color:#fff;overflow:auto" tabindex="0"><code><span style="color:#c9aaff">const</span> theme = <span style="color:#7deed1">"violet"</span>;</code></pre><button>Copy snippet</button>'
  wrap.lastChild.onclick=async()=>{try{await navigator.clipboard.writeText(wrap.firstChild.textContent);wrap.lastChild.textContent='Copied'}catch{let r=document.createRange();r.selectNodeContents(wrap.firstChild);getSelection().removeAllRanges();getSelection().addRange(r);wrap.lastChild.textContent='Selected · copy manually'}}

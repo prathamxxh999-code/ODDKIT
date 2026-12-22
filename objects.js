@@ -515,17 +515,27 @@ function objectStudio(host,index=0){
   resize.observe(view)
   const monitor=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;setSpin(spin)})
   monitor.observe(view)
-  let j=0,scheduled
+  let scheduled=0
+  const pending=new Set()
+  const thumbObserver=new IntersectionObserver(entries=>{
+    for(const e of entries)if(e.isIntersecting)pending.add(e.target);else pending.delete(e.target)
+    if(!scheduled&&pending.size)scheduled=requestAnimationFrame(preview)
+  },{rootMargin:'210px'})
   function preview(){
-    if(!active||j===grid.length)return
+    scheduled=0
+    if(!active||!pending.size)return
+    const tile=pending.values().next().value,j=+tile.dataset.item
+    pending.delete(tile);thumbObserver.unobserve(tile)
     const model=build(j)
-    model.main.color.set(colors[j]);model.group.rotation.set(...angles(j),'YXZ')
-    raster(grid[j].querySelector('canvas'),model,1.06,0)
-    model.dispose();j++;scheduled=requestAnimationFrame(preview)
+    try{
+      model.main.color.set(colors[j]);model.group.rotation.set(...angles(j),'YXZ')
+      raster(tile.querySelector('canvas'),model,1.06,0)
+    }finally{model.dispose()}
+    if(pending.size)scheduled=requestAnimationFrame(preview)
   }
-  scheduled=requestAnimationFrame(preview)
+  grid.forEach(tile=>thumbObserver.observe(tile))
   return ()=>{
-    active=false;cancelAnimationFrame(frame);cancelAnimationFrame(scheduled)
+    active=false;cancelAnimationFrame(frame);cancelAnimationFrame(scheduled);thumbObserver.disconnect();pending.clear()
     resize.disconnect();monitor.disconnect();reduced.removeEventListener('change',quiet)
     subject.dispose();env?.dispose();renderer?.dispose();renderer?.forceContextLoss()
     host.replaceChildren()

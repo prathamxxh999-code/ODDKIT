@@ -10,7 +10,7 @@ let pendingIcons,iconQuery=''
 iconPage=function(x){
  if(x.id==='candy')return originalIconPage(x)
  const host=$('#icons')
- const query=iconQuery||((typeof q==='string'&&q.trim()&&!/^(icons?|svg|lucide)$/i.test(q.trim()))?q:'')
+ const query=iconQuery
  iconQuery=''
  if(window.oddGlyphs)return displayAtlas(x,host,query)
  host.innerHTML='<p role="status">Loading icons…</p>'
@@ -22,7 +22,7 @@ function displayAtlas(x,host,query){
  const own=svgPacks.flatMap(p=>p.variants.map((name,i)=>({name,p,i,pack:p.id,keywords:p.name})))
  const library=lucide.map(([name,svg,keywords])=>({name,svg,pack:'lucide',keywords}))
  const catalog=own.concat(library)
- let filter=['icon-library','outline'].includes(x.id)?'all':x.id,selected=catalog.find(o=>o.pack===x.id)||catalog[0],limit=96,results=[]
+ let filter=x.id==='icon-library'?'all':x.id,selected=catalog.find(o=>o.pack===x.id)||catalog[0],limit=96,results=[]
  const packs=[['all','All icons',catalog.length],['lucide','Lucide',library.length],['oddkit','Oddkit',own.length],...svgPacks.map(p=>[p.id,p.name.replace(/ icons$/i,''),p.variants.length])]
  const nice=n=>n.replaceAll('-',' ').replace(/^./,a=>a.toUpperCase())
  const title=main.querySelector('.intro')

@@ -3,7 +3,7 @@ const viewer=document.createElement('dialog')
 viewer.className='pager';document.body.append(viewer)
 const lookOptions=['Original','Midnight','Botanical','Studio','Style guide']
 function palette(look,dark){
- if(typeof look==='object')return mixCSS(look,dark)
+
  if(!look||look==='Original')return ''
  const c=guide.colors
  const palettes={
@@ -46,12 +46,12 @@ const frameObserver=new IntersectionObserver(entries=>{
  if(!frame.srcdoc){const x=by(frame.dataset.sample)
  frame.onload=()=>syncFrames()
  let html=doc(x,0,'en-US','default',true)
- if(x.type==='Components'){
+ if(x.type==='Components'&&!x.landing){
  const colors=['#263247','#2a243b','#1d3433','#33243a','#30304b','#362d23','#2a273b','#203044','#153530','#232641','#262439','#39242e','#272b41','#242834']
  const bg=colors[x.cat],light=['#a899fc','#f4a094','#84d2c5','#f1cc8f','#a2b6ed'][x.id.length%5]
  html=html.replace('</style>',`main{background:radial-gradient(ellipse at 20% 0%,${light}33,transparent 70%),${bg}}.kit>.box{box-shadow:0 15px 44px #08071b33,inset 0 1px #ffffff11;background:#16161ef2;border-color:#ffffff1c}.kit .box{border-radius:18px}.kit{--accent:#6640ca}.kit button.primary{box-shadow:inset 0 1px #ffffff40,0 3px 10px #1c114638}</style>`)
  }
- const patch=`<style>body{overflow:hidden}html{scrollbar-width:none}main{padding:10px}html[data-gallery] .kit .piece{translate:0 -8px}.scene+.row{display:none}.scene{height:100vh!important;border-radius:0!important}main:has(.scene){padding:0}.kit:has(.scene){max-width:none}.kit{animation:arrive .18s ease both}@keyframes arrive{from{opacity:.67}}@media(prefers-reduced-motion:reduce){.kit{animation:none}}</style><script>let frozen=false;const raf=window.requestAnimationFrame.bind(window);let queue=new Map(),count=0;window.requestAnimationFrame=fn=>{if(!frozen)return raf(fn);queue.set(++count,fn);return count};window.addEventListener('message',e=>{if(e.source!==parent||typeof e.data?.oddkitPaused!=='boolean')return;window.oddkitPaused=frozen=e.data.oddkitPaused;document.getAnimations().forEach(a=>{if(frozen&&a.playState==='running'){a.pause();a.oddPaused=true}else if(!frozen&&a.oddPaused){a.play();a.oddPaused=false}});if(!frozen){queue.forEach(fn=>raf(fn));queue.clear()}})</script>`
+ const patch=`<style>body{overflow:hidden}html{scrollbar-width:none}main{padding:10px}main:has(.reel,.landing){padding:0;min-height:100vh}.kit .reel,.kit .landing{height:100vh;min-height:0;aspect-ratio:auto}html[data-gallery] .kit .piece{translate:0 -8px}.scene+.row{display:none}.scene{height:100vh!important;border-radius:0!important}main:has(.scene){padding:0}.kit:has(.scene){max-width:none}.kit{animation:arrive .18s ease both}@keyframes arrive{from{opacity:.67}}@media(prefers-reduced-motion:reduce){.kit{animation:none}}</style><script>let frozen=false;const raf=window.requestAnimationFrame.bind(window);let queue=new Map(),count=0;window.requestAnimationFrame=fn=>{if(!frozen)return raf(fn);queue.set(++count,fn);return count};window.addEventListener('message',e=>{if(e.source!==parent||typeof e.data?.oddkitPaused!=='boolean')return;window.oddkitPaused=frozen=e.data.oddkitPaused;document.getAnimations().forEach(a=>{if(frozen&&a.playState==='running'){a.pause();a.oddPaused=true}else if(!frozen&&a.oddPaused){a.play();a.oddPaused=false}});if(!frozen){queue.forEach(fn=>raf(fn));queue.clear()}})</script>`
  const autoplay=x.id.startsWith('joy-')?`<script>if(!matchMedia('(prefers-reduced-motion:reduce)').matches){let k=0;const step=()=>{if(!window.oddkitPaused&&!document.hidden){const options=document.querySelectorAll('.kit button');options[k++%options.length]?.click()}};setTimeout(step,800);setInterval(step,2800)}</script>`:''
  frame.srcdoc=html.replace('<html ','<html data-gallery="yes" ').replace('</body>',autoplay+'</body>').replace('<body>',patch+'<body>')
  }}else visibleFrames.delete(frame)
@@ -62,7 +62,7 @@ function setupFrames(){
  frameObserver.disconnect();visibleFrames.clear()
  main.querySelectorAll('iframe[data-sample]').forEach(f=>frameObserver.observe(f))
 }
-new MutationObserver(setupFrames).observe(main,{subtree:true,childList:true})
+new MutationObserver(changes=>{if(changes.some(m=>[...m.addedNodes,...m.removedNodes].some(e=>e.nodeType===1&&(e.matches('iframe[data-sample]')||e.querySelector('iframe[data-sample]')))))setupFrames()}).observe(main,{subtree:true,childList:true})
 document.addEventListener('visibilitychange',syncFrames)
 function mini(x){return `<div class="thumb sample"><iframe data-sample="${x.id}" inert tabindex="-1" title="${esc(x.name)} sample" sandbox="allow-scripts" style="border:0;width:150%;height:150%;scale:.667"></iframe></div>`}
 function quickView(id){
@@ -72,7 +72,7 @@ function quickView(id){
  quickVariant=0;quickDark=true;quickLook='Original';paintQuick()
  viewer.showModal();syncFrames();viewer.querySelector('[aria-label="Close preview"]').focus()
 }
-function advance(d){activeIndex=(activeIndex+d+playlist.length)%playlist.length;quickVariant=0;paintQuick();viewer.querySelector(d>0?'[aria-label="Next"]':'[aria-label="Previous"]').focus()}
+function advance(d){activeIndex=(activeIndex+d+playlist.length)%playlist.length;quickVariant=0;quickLook='Original';paintQuick();viewer.querySelector(d>0?'[aria-label="Next"]':'[aria-label="Previous"]').focus()}
 function paintQuick(){
  const x=playlist[activeIndex]
  viewer.innerHTML=`<div class="rowbar"><h2 id="qTitle">${esc(x.name)}</h2><span class="tag">${x.type==='Motion'?kind(x):cats[x.cat]}</span><span class="push">${heart(x.id)}</span><button class="single" aria-label="Close preview" onclick="viewer.close()">${ico('x')}</button></div>
@@ -81,10 +81,10 @@ function paintQuick(){
  <button aria-label="Toggle sample theme" class="single" onclick="quickDark=!quickDark;playQuick();this.innerHTML=ico(quickDark?'sun':'moon')">${ico(quickDark?'sun':'moon')}</button>
  <button aria-label="Replay" class="single" onclick="playQuick()">${ico('rotate-ccw',17)}</button>
  <button aria-label="Previous" class="outline single push" onclick="advance(-1)">${ico('arrow-left',17)}</button><span class="counter">${activeIndex+1} / ${playlist.length}</span><button aria-label="Next" class="outline single" onclick="advance(1)"><span style="rotate:180deg">${ico('arrow-left',17)}</span></button></div>
- <div class="lower"><span id="qMessage" role="status">${liveVariants(x).length} variants · MIT</span><button class="outline push" onclick="copyQuick(false)">Copy React</button><button class="outline" onclick="copyQuick(true)">Copy prompt</button><a class="btn outline" href="#remix-${x.id}" onclick="viewer.close()">Remix</a><a class="btn solid" href="#${x.id}" onclick="viewer.close()">Details</a></div>`
+ <div class="lower"><span id="qMessage" role="status">${liveVariants(x).length} variants · MIT</span><button class="outline push" onclick="copyQuick(false)">Copy React</button><button class="outline" onclick="copyQuick(true)">Copy prompt</button><a class="btn solid" href="#${x.id}" onclick="viewer.close()">Details</a></div>`
  viewer.setAttribute('aria-labelledby','qTitle');playQuick()
 }
-function playQuick(){const x=playlist[activeIndex];viewer.querySelector('iframe').srcdoc=doc(x,quickVariant,'en-US','default',quickDark,100,false,x.type==='Motion'?'Original':quickLook)}
+function playQuick(){const x=playlist[activeIndex];const style=viewer.querySelector('[aria-label=Style]');if(style){style.hidden=x.landing||quickVariant===0;if(style.hidden)quickLook='Original';style.selectedIndex=lookOptions.indexOf(quickLook)}viewer.querySelector('[aria-label=Variant]').hidden=x.landing;viewer.querySelector('iframe').srcdoc=doc(x,quickVariant,'en-US','default',quickDark,100,false,x.type==='Motion'?'Original':quickLook)}
 async function copyQuick(prompt){
  const x=playlist[activeIndex],look=x.type==='Motion'?'Original':quickLook
  const content=prompt?`Create a responsive React ${x.name} in the ${liveVariants(x)[quickVariant]} variant. ${x.desc} Use ${look} styling and a ${quickDark?'dark':'light'} theme. Support keyboard navigation, reduced motion and RTL. ${x.notes} ${palette(look,quickDark)}`:react(x,quickVariant,'en-US','default',quickDark,100,false,look)
@@ -95,7 +95,7 @@ viewer.onclick=e=>{if(e.target===viewer){const r=viewer.getBoundingClientRect();
 viewer.onclose=()=>{viewer.replaceChildren();if(page==='favorites'&&$('#results'))results();syncFrames()}
 main.addEventListener('click',e=>{
  const el=e.target.closest('.thumb')
- if(el){const a=el.closest('.card').querySelector('a'),x=by(a.hash.slice(1));if(x.fn)quickView(x.id);else a.click()}
+ if(el){const a=el.closest('.card')?.querySelector('.meta a');if(!a)return;const x=by(a.hash.slice(1));if(x?.fn)quickView(x.id);else a.click()}
 })
 window.addEventListener('hashchange',()=>{if(viewer.open)viewer.close()})
 
