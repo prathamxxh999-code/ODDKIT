@@ -38,3 +38,5 @@
 #main .workshop [hidden]{display:none!important}@media(min-width:941px){.workshop:has(#aiOutput){grid-template-columns:minmax(260px,32%) minmax(0,1fr)}}.workshop>.stack{margin:0!important}#main .playGrid{grid-template-columns:repeat(auto-fit,minmax(min(302px,100%),1fr))}#main .playGrid iframe{height:258px}#main .playGrid article{background:#1b1c1f}
 
 #main .playGrid article{align-self:start}#main .playGrid article iframe{vertical-align:top}#main .playGrid article>div{min-height:60px}#main .playGrid article>div a{line-height:1.25}#main .playGrid article>div button{min-height:44px}#main .playGrid article>div button:focus-visible{outline:2px solid var(--accent)}
+
+#main .playGrid article{align-self:stretch;display:flex;flex-direction:column}#main .playGrid article iframe{flex:auto}#main .playGrid article>div{flex:none}#main .playGrid article>div a{flex:1;min-width:0}#main .playGrid article>div button{flex:none}

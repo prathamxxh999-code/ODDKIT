@@ -80,21 +80,10 @@ function instrument(root,v,locale,state,id){
 }
 const hardwareIds=['hold','toggle','slider','stepper','button-group','heart-pop','rating','checkbox','date-picker','elastic-tabs','split','button']
 function playItem(x){
- if(hardwareIds.includes(x.id))return {...x,fn:instrument,variants:['Hardware']}
- const accent=['#ff976a','#a0e8ca','#8fbfff','#ffbd77','#dcc1ff','#ff9f83'][x.cat%6]||'#ff9966'
- const css=`main,.kit-stage{background:radial-gradient(ellipse at top,#333436,#1b1c1f 84%)!important;min-height:258px;padding:17px!important}
- .kit{--accent:${accent};--soft:#393b3e;--paper:#27292c;--muted:#c5c5c5;--line:#484a4c;--shadow:inset 0 1px #ffffff15,0 6px 15px #0004;color:#f3f2ef;font:14px/1.5 system-ui}
- .kit .box{background:linear-gradient(150deg,#323437,#242528);border-color:#ffffff1a;box-shadow:var(--shadow)}
- .kit button{background:linear-gradient(#46484c,#28292c);border-color:#171819;box-shadow:inset 0 1px 1px #ffffff38,0 3px 6px #0005;transition:transform .22s,box-shadow .2s}
- .kit button:active,.kit button[aria-pressed=true]{transform:translateY(2px);box-shadow:inset 0 2px 5px #0007}
- .kit button.primary,.kit .primary,.kit button[aria-selected=true]{color:#171819;background:linear-gradient(#ffffff45,transparent),var(--accent)}
- .kit :is(input:not([type=checkbox],[type=radio],[type=range]),textarea,select){background:#191a1c;box-shadow:inset 0 2px 6px #0006,0 1px #fff2;transition:box-shadow .3s}
- .kit :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
- .kit code{font-size:12px}
- .kit .row:has(>code){padding:4px 8px;cursor:pointer;border-radius:9px;transition:background .25s}
- .kit .row:has(>code):hover{background:#ffffff17}
- .kit .row>code+span{box-shadow:inset 0 1px #ffffff66,0 3px 8px #0003}
- @media(prefers-reduced-motion:no-preference){.kit .col>*{animation:liftIn .45s both}.kit .col>:nth-child(2){animation-delay:.05s}.kit .col>:nth-child(3){animation-delay:.1s}.kit .col>:nth-child(n+4){animation-delay:.14s}@keyframes liftIn{from{opacity:0;translate:0 8px}}}`
- return {...x,fn:{toString:()=>`function(root,...args){let off=(${x.fn})(root,...args);let s=document.createElement('style');s.textContent=${JSON.stringify(css)};root.append(s);root.querySelectorAll('.row:has(>code)').forEach(row=>{const code=row.querySelector('code');row.tabIndex=0;row.setAttribute('role','button');row.setAttribute('aria-label','Select '+code.textContent);row.onclick=()=>{const sel=window.getSelection();sel.removeAllRanges();sel.selectAllChildren(code)};row.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();row.click()}}});return off}`}}
+ const art=playArt.get(x.id)
+ if(!art)throw Error('Missing Playground design for '+x.id)
+ const renderer=hardwareIds.includes(x.id)?instrument:['section','shell','footer','container','grid','stack','header'].includes(x.id)?consoleDemo:x.fn
+ const code='function(root,...args){const off=('+renderer+')(root,...args);return ('+present+')(root,off,'+JSON.stringify(art)+')}'
+ return {...x,fn:{toString:()=>code},variants:['Playground']}
 }
 function playCode(id){return oldReact(playItem(by(id)),0,'en-US','default',true)}

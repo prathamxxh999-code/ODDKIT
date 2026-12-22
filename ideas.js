@@ -48,26 +48,38 @@ function bindDesign(host,data){
  shadow.addEventListener('click',click);shadow.addEventListener('input',input);return ()=>{shadow.removeEventListener('click',click);shadow.removeEventListener('input',input);shadow.replaceChildren()}
 }
 function ideas(){
- main.innerHTML=`<div class="sectionhead"><h1>Idea studio</h1><span>AI interface drafts</span></div>
- <div class="workshop"><div class="aiTools"><label>Design brief<textarea id="brief" rows="5" maxlength="2400" placeholder="A monochrome listening room with a record collection, track search and a play queue"></textarea></label>
- <label>Generation<select id="engine"><option value="local">On device</option><option value="cloud">Shared OpenRouter</option><option value="own">My OpenRouter key</option></select></label>
+
+ main.innerHTML=`<div class="chatDesk"><section class="thread"><div class="aiHead"><h1>Idea studio</h1><button id="newChat" class="outline">＋ New chat</button></div>
+ <div class="welcome"><video muted loop playsinline preload="none" poster="oracle.jpg" aria-hidden="true"></video><h2>What do you want to build?</h2><p>Describe an interface. Refine it in chat. Take the React code.</p></div>
+ <div id="messages" role="log" aria-label="Conversation"></div>
+ <div role="status" id="job"></div>
+ <div class="composer"><textarea rows="2" id="brief" aria-label="Message Idea studio" placeholder="Describe a screen, interaction or product…" maxlength="2400"></textarea>
  <input type="password" id="aiKey" hidden autocomplete="off" aria-label="OpenRouter key" placeholder="Session only">
- <div id="policy" class="studioHint"></div>
- <div class="line"><button class="solid" id="make">Generate design</button><button hidden class="outline" id="stop">Cancel</button></div>
- <div role="status" id="job"></div></div>
- <div id="aiOutput" class="aiTools"><h2>Live preview</h2><p>Describe the layout, content and controls. Try another generation to explore a different direction.</p><div class="line">${['A linen and ceramics shop with search and editorial product cards','A Tokyo hotel booking form with dates and room choices','A minimalist record collection with an artist search'].map(s=>`<button class="outline" style="white-space:normal;height:auto;text-align:left;padding:12px">${s}</button>`).join('')}</div></div></div>`
+ <div class="composeLine"><select aria-label="Generation" id="engine"><option value="local">On device</option><option value="cloud">Shared OpenRouter</option><option value="own">My OpenRouter key</option></select><button id="make" class="solid" title="Generate design" aria-label="Generate design">↑</button><button id="stop" hidden class="outline" aria-label="Cancel generation">■</button></div></div>
+ <div id="policy"></div>
+ <div id="suggestions"><button class="outline">Record collection</button><button class="outline">Hotel booking</button><button class="outline">Ceramics store</button></div>
+ </section><div id="aiOutput" hidden class="aiTools"></div></div>`
+ const vid=$('.welcome video'),log=$('#messages'),input=$('#brief'),chat=$('.chatDesk')
+ if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&!navigator.connection?.saveData){vid.src='oracle.mp4';vid.muted=true;vid.play().catch(()=>{})}
+ const history=[]
+ function say(role,text){let p=document.createElement('p');p.className=role;p.textContent=text;log.append(p);log.scrollTop=log.scrollHeight}
  const out=$('#aiOutput'),job=$('#job'),engine=$('#engine'),make=$('#make'),stop=$('#stop'),key=$('#aiKey')
  let worker,controller,run=0
- out.querySelectorAll('button').forEach(b=>b.onclick=()=>{$('#brief').value=b.textContent;$('#brief').focus()})
+ $('#suggestions').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{input.value=['A minimalist record collection with an artist search and a listening queue','A Tokyo hotel booking page with dates, rooms and amenities','A linen and ceramics shop with a searchable product grid'][i];input.focus()})
+ input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!make.disabled)make.click()}}
+ $('#newChat').onclick=()=>{cancel();ideas()}
  engine.onchange=()=>{key.hidden=engine.value!=='own';key.value='';$('#policy').textContent=engine.value==='local'?'Downloads a Qwen coding model (~500 MB) on Generate. Uses device memory and may take several minutes. Your brief stays here.':'Your brief goes to OpenRouter and its free model provider. Avoid sensitive data. Free quotas apply.'}
  engine.onchange()
- function busy(on){make.disabled=engine.disabled=on;stop.hidden=!on}
- function cancel(){run++;worker?.terminate();worker=null;controller?.abort();busy(false);job.textContent='Cancelled'}
- stop.onclick=cancel;cleanupStudio=cancel
+ function busy(on){make.hidden=make.disabled=engine.disabled=on;stop.hidden=!on}
+ function cancel(){run++;worker?.terminate();worker=null;controller?.abort();busy(false);job.textContent='Cancelled';if(!input.value)input.value=log.querySelector('.sent:last-child')?.textContent||''}
+ stop.onclick=cancel;cleanupStudio=()=>{vid.pause();cancel()}
  make.onclick=async()=>{
- const brief=$('#brief').value.trim()
- if(!brief)return $('#brief').focus()
+ const request=input.value.trim()
+ if(!request)return $('#brief').focus()
  if(engine.value==='own'&&!key.value.trim())return key.focus()
+ const prior=history.length?('Previous brief: '+history[0].slice(0,210)+' '+history.slice(1).join(' ').slice(-140)+' Current design: '+(out.dataset.context||'').slice(0,170)+'\nApply this revision: '):''
+ const brief=prior+request.slice(0,2450-prior.length)
+ chat.classList.add('active');vid.pause();$('#suggestions').hidden=true;say('sent',request);input.value='';input.placeholder='Describe your next change…'
  busy(true);const ticket=++run
  const seed=['editorial grid','modular split panel','minimal stacked','asymmetric magazine'][Math.floor(Math.random()*4)]
  try{
@@ -103,13 +115,13 @@ export default function Draft(){
  useLayoutEffect(()=>bindDesign(host.current,design),[]);
  return <div ref={host}/>;
 }`
- out.innerHTML='<div class="line"><button class="outline" id="switchAI">React code</button><button class="outline" id="copyAI">Copy React</button><button class="solid" id="saveAI">Download JSX</button></div><iframe class="aiFrame" sandbox="allow-scripts" title="AI draft"></iframe><pre hidden></pre><small>Prototype interactions include selection, search and native form controls. Review generated designs before use. External services are disconnected.</small>'
+ out.hidden=false;out.innerHTML='<div class="line"><button class="outline" id="switchAI">React code</button><button class="outline" id="copyAI">Copy React</button><button class="solid" id="saveAI">Download JSX</button></div><iframe class="aiFrame" sandbox="allow-scripts" title="AI draft"></iframe><pre hidden></pre><small>Prototype interactions include selection, search and native form controls. Review generated designs before use. External services are disconnected.</small>'
  const frame=out.querySelector('iframe'),pre=out.querySelector('pre')
  frame.srcdoc=`<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline'"><body style="margin:0"><div></div><script>(${bindDesign})(document.querySelector('div'),${literal})<\/script>`
  pre.textContent=code
  $('#switchAI').onclick=e=>{pre.hidden=!pre.hidden;frame.hidden=!pre.hidden;e.target.textContent=pre.hidden?'React code':'Preview'}
  $('#copyAI').onclick=()=>copy(code);$('#saveAI').onclick=()=>download('Draft.jsx',code)
- job.textContent='Draft ready'
- }catch(e){if(ticket===run)job.textContent=e.message}finally{if(ticket===run)busy(false)}
+ history.push(request);out.dataset.context=design.html.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();job.textContent='';say('reply','Draft '+history.length+' is ready. Try the preview or tell me what to change.');if(innerWidth<1040)out.scrollIntoView({block:'start'})
+ }catch(e){if(ticket===run){job.textContent=e.message;if(!input.value)input.value=request}}finally{if(ticket===run)busy(false)}
  }
 }

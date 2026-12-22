@@ -27,3 +27,7 @@ Component detail pages expose generated presentation combinations. These reuse t
 ## Browser checks
 
 Install playwright-core and esbuild locally. With Microsoft Edge installed, run `node tests/market.cjs http://localhost:4891/` against a local server. The cloud AI response in this suite is a fixture. Run `node tests/routes.cjs http://localhost:4891/` for seven viewport widths. Reports and representative screenshots default to the temporary directory.
+
+## Studio update
+
+The Playground uses individual art direction for 119 samples. Each preview and corresponding standalone JSX export shares the same renderer. The studio photos of the monitor, laptop and phone are AI-generated mockup templates. Static studio mode projects uploaded designs into the screen. Choose Interactive 3D for rotation and WebM recording. Match edges stretches artwork. Fit preserves proportions and Fill crops. The Idea studio animation is provided by the project owner and excluded from the sample component license.
