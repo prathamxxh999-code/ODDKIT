@@ -39,11 +39,21 @@ function bindDesign(host,data){
  msg.textContent=caption+(on?' selected':' cleared')
  }
  const input=e=>{
+ if(e.target.type==='radio'&&e.target.checked){
+ const group=[...shadow.querySelectorAll('input[type=radio]')].filter(r=>r.name===e.target.name)
+ const prices=group.map(r=>r.closest('label')?.textContent.match(/[¥$€£₹]\s*\d+(?:[.,]\d+)*/g))
+ if(group.length<2||!prices.every(p=>p?.length===1&&p[0][0]===prices[0][0][0]))return
+ const price=prices[group.indexOf(e.target)][0]
+ const totals=[...shadow.querySelectorAll('span,strong,b,p,small,div')].filter(el=>
+ !el.children.length&&!el.closest('label')&&/^(estimated stay|selected price|nightly rate|price per night|selected rate|monthly price)\s*:?$/i.test(el.previousElementSibling?.textContent.trim()||'')&&prices.some(p=>p[0]===el.textContent.trim()))
+ if(totals.length===1){totals[0].textContent=price;msg.textContent=price+' selected'}
+ return
+ }
  if(e.target.type!=='search')return
  const val=e.target.value.toLowerCase().trim()
  let count=0
  shadow.querySelectorAll('article,li,tbody tr').forEach(t=>{t.hidden=!t.textContent.toLowerCase().includes(val);if(!t.hidden)count++})
- msg.textContent=count+' matches'
+ msg.textContent=count+(count===1?' match':' matches')
  }
  shadow.addEventListener('click',click);shadow.addEventListener('input',input);return ()=>{shadow.removeEventListener('click',click);shadow.removeEventListener('input',input);shadow.replaceChildren()}
 }
