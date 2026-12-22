@@ -82,28 +82,37 @@ function detail(x){
  if(x.type==='Illustrations'){main.innerHTML=meta;return artPage(x)}if(x.type==='Icons'){main.innerHTML=meta+'<div id="icons"></div>';return iconPage(x)}
  main.innerHTML=meta+`<div class="line detailTabs"><div class="types">${['Preview','React code','Prompt'].map(n=>`<button onclick="tabName='${n}';show()">${n}</button>`).join('')}</div><button class="solid push jsxDownload" aria-label="Download JSX" onclick="download(nameOf(current)+'.jsx',source)">${ico('download',18)} <span>Download JSX</span></button></div>
  <section class="bench"><div class="line controls">
- <label>Variant<select id="variant" onchange="settings.v=+this.value;show()">${opts(liveVariants(x),0)}</select></label>
+ <label>Variant<select id="variant" onchange="settings.v=+this.value;if(!settings.v&&settings.design)setDesign(0);else show()">${opts(liveVariants(x),0)}</select></label>
  ${x.type==="Motion"?"":`<label>Style<select id="appearance" onchange="settings.look=lookOptions[+this.value];show()">${opts(lookOptions,0)}</select></label>`}<label>State<select id="state" onchange="settings.state=current.states[+this.value];show()">${opts(x.states,0)}</select></label>
  <button class="access outline" onclick="this.parentNode.classList.toggle('expanded');this.setAttribute('aria-expanded',this.parentNode.classList.contains('expanded'))" aria-expanded="false">Locale, text size & RTL</button><label>Locale<select id="locale" onchange="settings.locale=this.value;$('#rtl').checked=settings.rtl=this.value==='ar-EG';show()"><option>en-US</option><option>de-DE</option><option>hi-IN</option><option>ar-EG</option></select></label>
  <label>Text<select aria-label="Text size" onchange="settings.scale=parseInt(this.value);show()"><option>80%</option><option selected>100%</option><option>150%</option><option>200%</option></select></label>
  <label class="flex"><input id="rtl" type="checkbox" onchange="settings.rtl=this.checked;show()"> RTL</label>
  </div><div id="stage"></div></section>
  <div class="intro"><h3>Usage notes</h3><p>${esc(x.notes||'Try the available variants and states with the preview controls.')} React 18+ client component with a shared DOM renderer and scoped CSS. Locale changes supported data formats and labels. Sample services are simulated. ${x.type==='Components'&&!x.landing?'Gallery matches the card. Choose another variant to customize styles and states.':''}</p></div>`
- show()
+ setupDesigns(x);show()
+}
+function switchWidth(button){
+ settings.width=+button.dataset.width
+ for(const el of button.parentNode.querySelectorAll('[data-width]')){
+ el.classList.toggle('on',el===button)
+ el.setAttribute('aria-pressed',String(el===button))
+ }
+ fitStage()
 }
 function show(){
- const x=current, gallery=x.type==="Components"&&!x.landing&&!settings.v; if(gallery){settings.look="Original";settings.state="default";$("#state").selectedIndex=0;$("#appearance").selectedIndex=0}
+ const x=edition(current,settings.design), gallery=!settings.design&&x.type==="Components"&&!x.landing&&!settings.v; if(gallery){settings.look="Original";settings.state="default";$("#state").selectedIndex=0;$("#appearance").selectedIndex=0}
  const {v,dark,scale,locale,state,rtl,width}=settings
  const controls=$('.bench .controls')
- controls.hidden=!!x.landing
+ controls.hidden=!!x.landing||liveVariants(current).length===1&&x.states.length===1
  controls.classList.toggle('simpleControls',!!(gallery||x.duration))
  controls.classList.toggle('oneState',x.states.length===1)
  if($('#appearance'))$('#appearance').parentElement.hidden=gallery
  $('#state').parentElement.hidden=gallery||x.states.length===1
- source=react(x,v,locale,state,dark,scale,rtl,settings.look)
+ const renderV=settings.design&&liveControls[x.id]?Math.max(0,v-1):v;source=(settings.design?oldReact:react)(x,renderV,locale,state,dark,scale,rtl,settings.look)
  promptText=`Build a responsive React component for ${x.name.toLowerCase()} in the ${liveVariants(x)[v]} variant with ${settings.look} styling. ${x.desc} ${x.type==='Motion'&&!x.interactive?`Use a ${v?3.6:1.8}-second loop on a midnight violet stage. Include replay, pause, a speed selector and a still frame for reduced motion.`:`Design for ${state} state, with rounded 10px controls, generous spacing and high contrast violet accents. Support ${x.states.join(', ')}. ${x.notes}`} Use a ${dark?'dark':'light'} theme, ${rtl?'right-to-left':'left-to-right'} flow, ${locale} locale, ${scale}% type scale and ${width?width+'px':'fluid'} width. Include keyboard controls, visible focus and descriptive accessible labels.`
- if(x.duration)promptText='Create a React animation called '+x.name+' ('+x.variants[v]+'). '+x.desc+' Use a 660 × 400 canvas and a '+x.duration+' second seamless loop, with responsive sizing, drag seeking, replay, keyboard controls, adjustable speed and a reduced motion still.';main.querySelectorAll('.types button').forEach(b=>b.classList.toggle('active',b.textContent===tabName))
- $('#stage').innerHTML=tabName==='Preview'?`<div class="line tools screenTools">${['monitor','tablet','smartphone'].map((n,i)=>`<button class="single ${width===[0,768,375][i]?'on':''}" aria-label="${['Full width','Tablet 768px','Phone 375px'][i]}" onclick="settings.width=${[0,768,375][i]};show()">${ico(n,18)}</button>`).join('')}<button class="push outline" aria-label="${dark?'Light':'Dark'} preview" onclick="settings.dark=!settings.dark;show()">${ico(dark?'sun':'moon',17)} ${dark?'Light':'Dark'}</button><button class="single" aria-label="Restart preview" onclick="show()">${ico('rotate-ccw',17)}</button></div><div class="canvas ${gallery?"sampleboard":x.duration?"reelboard":x.landing?"landingboard":""}"><iframe title="${x.name} preview" style="width:${width?width+'px':'100%'}" srcdoc="${esc(doc(x,v,locale,state,dark,scale,rtl,settings.look))}"></iframe></div>`:`<div class="line tools"><b>${tabName==='Prompt'?'Design prompt':nameOf(x)+'.jsx'}</b><button class="outline push" onclick="copy(tabName==='Prompt'?promptText:source)">${ico('copy',17)} Copy ${tabName==='Prompt'?'prompt':'code'}</button></div><pre tabindex="0" class="${tabName==='Prompt'?'prompt':''}">${esc(tabName==='Prompt'?promptText:source.replace(/data:image\/jpeg;base64,[a-zA-Z0-9+/=]+/g,'[image included when copied or downloaded]'))}</pre>`
+ if(x.duration)promptText='Create a React animation called '+x.name+' ('+x.variants[v]+'). '+x.desc+' Use a 660 × 400 canvas and a '+x.duration+' second seamless loop, with responsive sizing, drag seeking, replay, keyboard controls, adjustable speed and a reduced motion still.';if(settings.design)promptText+=" Oddkit design #"+settings.design+".";main.querySelectorAll('.types button').forEach(b=>b.classList.toggle('active',b.textContent===tabName))
+ $('#stage').innerHTML=tabName==='Preview'?`<div class="line tools screenTools">${['maximize','monitor','tablet','smartphone'].map((n,i)=>`<button class="single ${width===[0,1280,768,375][i]?'on':''}" aria-label="${['Fit width','Desktop 1280px','Tablet 768px','Phone 375px'][i]}" data-width="${[0,1280,768,375][i]}" aria-pressed="${width===[0,1280,768,375][i]}" onclick="switchWidth(this)">${ico(n,18)}</button>`).join('')}<small id="readWidth"></small><button class="push outline" aria-label="${dark?'Light':'Dark'} preview" onclick="settings.dark=!settings.dark;show()">${ico(dark?'sun':'moon',17)} ${dark?'Light':'Dark'}</button><button class="single" aria-label="Restart preview" onclick="show()">${ico('rotate-ccw',17)}</button></div><div class="canvas ${gallery?"sampleboard":x.duration?"reelboard":x.landing?"landingboard":""}"><iframe title="${x.name} preview" style="width:${width?width+'px':'100%'}" srcdoc="${esc((settings.design?oldDoc:doc)(x,renderV,locale,state,dark,scale,rtl,settings.look))}"></iframe></div>`:`<div class="line tools"><b>${tabName==='Prompt'?'Design prompt':nameOf(x)+'.jsx'}</b><button class="outline push" onclick="copy(tabName==='Prompt'?promptText:source)">${ico('copy',17)} Copy ${tabName==='Prompt'?'prompt':'code'}</button></div><pre tabindex="0" class="${tabName==='Prompt'?'prompt':''}">${esc(tabName==='Prompt'?promptText:source.replace(/data:image\/jpeg;base64,[a-zA-Z0-9+/=]+/g,'[image included when copied or downloaded]'))}</pre>`
+ fitStage()
 }
 function iconPage(x){
  const svg=x.id!=='candy'

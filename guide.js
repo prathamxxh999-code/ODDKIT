@@ -49,7 +49,7 @@ function styleGuide(){
  main.innerHTML=`<div class="line intro"><h1>Style guide</h1><button class="solid push" onclick="guidePack()">${ico('download',18)}Export kit</button></div>
  <div class="guideLayout"><section class="bench guideControls">
  <label>Project name<input id="project" value="${esc(guide.name)}" maxlength="30"></label>
- <div class="line"><b>Colors</b><button class="outline push" onclick="inspireGuide()">Use idea palette</button></div>
+ <div class="line"><b>Colors</b><button class="outline push" onclick="inspireGuide()">Shuffle palette</button></div>
  <div class="colors">${roles.map((role,i)=>`<label>${role}<span><input type="color" aria-label="${role} color" data-i="${i}" value="${guide.colors[i]}"><input aria-label="${role} HEX" data-hex="${i}" value="${guide.colors[i]}" spellcheck="false" maxlength="7" pattern="#[0-9a-fA-F]{6}"></span></label>`).join('')}</div>
  <label>Typeface<select id="font">${opts(families,families.indexOf(guide.font))}</select></label>
  <small>Install the selected font locally for a matching preview. Unavailable fonts fall back to sans serif.</small>
@@ -77,7 +77,7 @@ function styleGuide(){
  }
  $('#figma').oninput();refreshGuide()
 }
-function inspireGuide(){const m=moods[setup[2]],c=guide.colors;c[0]=m[1];c[1]=m[2];c[2]=m[2];c[5]=m[3];c[7]=m[3];c[8]=onColor(c[1]);styleGuide()}
+function inspireGuide(){const m=[[0,"#d2fd76","#111719","#ffa6a6"],[0,"#ffba79","#231a1a","#f5f6ea"],[0,"#afcaff","#121625","#ff969e"]][Math.floor(Math.random()*3)],c=guide.colors;c[0]=m[1];c[1]=m[2];c[2]=m[2];c[5]=m[3];c[7]=m[3];c[8]=onColor(c[1]);styleGuide()}
 function refreshGuide(){
  for(const id of ['size','space','radius','speed'])$('#o'+id).textContent=guide[id]+(id==='speed'?'ms':'px')
  const c=guide.colors,a=lum(c[1]),b=lum(c[8]),ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05)

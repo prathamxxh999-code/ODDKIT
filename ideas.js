@@ -1,38 +1,115 @@
-const domains=[
- ['E-commerce','help shoppers compare options and check out without losing their cart','pricing-table cart-line coupon checkout-steps rating commerce'],
- ['Fintech','help people understand a transaction and verify a transfer','stat table otp-verification line date-range commerce'],
- ['Health & wellness','let a visitor book a check-in and control reminder preferences','date-picker stepper radio phone-input toggle art-5'],
- ['SaaS','take a new team from an empty workspace to its first project','empty-state dialog file-upload tabs command-palette art-6'],
- ['Travel','find a destination and schedule an itinerary that works across time zones','combobox date-range carousel filter-bar card art-0'],
- ['Education','help a learner discover a course and resume a lesson','accordion progress-bar video list tree art-4'],
- ['Creator tools','turn a creative brief into an organized project','editor multi-select file-upload split creative art-6'],
- ['Portfolio','show selected work and lead visitors to a project inquiry','hero carousel testimonial textarea cta creative'],
- ['Productivity','find a task quickly, assign it and track its progress','command-palette avatar checkbox timeline toast art-2'],
- ['Media & entertainment','browse a collection, preview a clip and save favorites','carousel video tabs icon-button tag art-1'],
- ['Community','introduce someone to a group and help them write their first post','sign-up editor avatar dropdown-menu badge art-1'],
- ['Real estate','compare listings and request a viewing','card slider filter-bar date-picker form-validation art-7']
-]
-const tasks=[['First visit','Explain the value in one sentence. Offer one clear starting action.','hero stepper'],['Discovery','Use a searchable list with filters and a helpful no-results recovery.','combobox filter-bar'],['Decision','Compare two choices and make the trade-offs explicit.','radio details'],['Confirmation','Show what changed and a safe way to undo or correct it.','dialog alert'],['Returning user','Let the visitor pick up where they left off.','timeline breadcrumbs']]
-const moods=[['Acid pop','#E3FF60','#17151C','#FC9DD4','rounded type, playful sticker art and bold contrast'],['Editorial','#FFBA8A','#201D20','#FBF4DB','oversized serif headings, fine rules and expressive spacing'],['Deep glass','#B9A0FF','#19172B','#79E7FA','translucent layers and directional gradients'],['Soft studio','#C2EBDC','#153338','#FCE0AD','generous spacing, quiet shadows and friendly line art'],['Monochrome','#FFFFFF','#171719','#CCCBD2','a crisp grid, bold type and restrained borders'],['Retro print','#FFAEF2','#32213C','#FFD86E','ink outlines, graphic shapes and offset shadows']]
-const beats=['orbit','reveal','burst','ripple','flip','typewave','bounce','aurora']
-let setup=read('idea',[3,0,0,2]),brief='',briefIds=[],savedIdeas=read('ideas',[])
+function cleanDesign(text){
+ const t=document.createElement('template')
+ t.innerHTML=text.slice(0,45000).replace(/\x60{3}(?:html|css)?/gi,'')
+ let css=''
+ const permitted='main section div aside nav article header footer p span b i em strong small h1 h2 h3 h4 h5 label input textarea select option button ul ol li table tbody thead tr th td time details summary progress meter hr br form a'.split(' ')
+ function walk(node,depth=0){
+ if(depth>32)return ''
+ if(node.nodeType===3)return esc(node.data)
+ if(node.nodeType!==1||node.namespaceURI!=='http://www.w3.org/1999/xhtml')return ''
+ const name=node.localName
+ if(name==='template')return Array.from(node.content.childNodes,n=>walk(n,depth+1)).join('');if(name==='style'){css+=node.textContent;return ''}
+ if(!permitted.includes(name))return ''
+ const type=node.getAttribute('type')
+ if(name==='input'&&!['text','checkbox','radio','search','number','range','date','email',null].includes(type))return ''
+ const tag=name==='form'?'div':name==='a'?'button':name
+ const copy=document.createElement(tag)
+ for(const a of node.attributes)if(['aria-label','placeholder','type','class','data-action','name','min','max','value','checked','disabled','style'].includes(a.name)&&!/[\\@<>]|url|image|expression|\/\*/i.test(a.value))copy.setAttribute(a.name,a.value)
+ if(tag==='button')copy.type='button'
+ const outer=copy.outerHTML
+ return outer.includes('</')?outer.replace('</',()=>Array.from(node.childNodes,n=>walk(n,depth+1)).join('')+'</'):outer
+ }
+ const html=Array.from(t.content.children,n=>walk(n)).join('')
+ if(!html.replace(/<style[^>]*>[\s\S]*?<\/style>/gi,'').trim())throw Error('No usable interface returned. Try a more specific prompt.')
+ if(/[\\@<>]|url|image-set|expression|\/\*/i.test(css))css=css.replace(/@import[^;]*;|[^{}]*url\([^)]*\)[^;}]*;?/gi,'')
+ if(/[\\<>]|@(?!media\b|keyframes\b)|url|image-set|expression|\/\*/i.test(css))css=''
+ return {html,css}
+}
+function bindDesign(host,data){
+ const shadow=host.shadowRoot||host.attachShadow({mode:'open'})
+ shadow.innerHTML='<style>'+data.css+'</style>'+data.html+'<output aria-live="polite"></output>'
+ const msg=shadow.querySelector('output')
+ const click=e=>{
+ const b=e.target.closest('button')
+ if(!b||b.disabled)return
+ const on=b.getAttribute('aria-pressed')!=='true'
+ if(b.closest('nav'))b.closest('nav').querySelectorAll('button').forEach(t=>t.setAttribute('aria-pressed','false'))
+ b.setAttribute('aria-pressed',String(on))
+ const caption=b.textContent.slice(0,55)
+ msg.textContent=caption+(on?' selected':' cleared')
+ }
+ const input=e=>{
+ if(e.target.type!=='search')return
+ const val=e.target.value.toLowerCase().trim()
+ let count=0
+ shadow.querySelectorAll('article,li,tbody tr').forEach(t=>{t.hidden=!t.textContent.toLowerCase().includes(val);if(!t.hidden)count++})
+ msg.textContent=count+' matches'
+ }
+ shadow.addEventListener('click',click);shadow.addEventListener('input',input);return ()=>{shadow.removeEventListener('click',click);shadow.removeEventListener('input',input);shadow.replaceChildren()}
+}
 function ideas(){
- main.innerHTML=`<div class="intro"><h1>Idea studio</h1><p>Describe a product to match a layout, palette, interaction and set of React components.</p></div>
- <div class="line controls ideacontrol">${[domains,tasks,moods,beats.map(id=>[by(id).name])].map((a,i)=>`<label>${['Industry','Screen','Style','Motion'][i]}<select onchange="setup[${i}]=+this.value;compose()">${opts(a.map(b=>b[0]),setup[i])}</select></label>`).join('')}<button class="solid" onclick="setup=[12,5,6,8].map(n=>Math.floor(Math.random()*n));ideas()">${ico('sparkles',17)} Shuffle</button></div>
- <div id="concept"></div><div id="savedIdeas"></div><div class="intro"><h2>Build this flow</h2></div><section id="matches" class="grid"></section>`
- ideaBox();compose()
-}
-function compose(){
- write('idea',setup)
- const [d,t,m,b]=setup,domain=domains[d],task=tasks[t],mood=moods[m],motion=by(beats[b])
- briefIds=[...new Set([...domain[2].split(' '),...task[2].split(' '),motion.id])]
- const palette=mood.slice(1,4),hero=ideaHero(d);briefIds=[hero.id,...briefIds.filter(id=>id!==hero.id&&id!=="hero")]
- brief=(setup[4]?setup[4]+"\n\n":"")+`Create a responsive ${domain[0]} web experience to ${domain[1]}. Focus on the ${task[0].toLowerCase()} screen. ${task[1]}\n\nUse ${mood[0].toLowerCase()} styling with ${mood[4]}. Palette: ${palette.join(', ')}. Build in React using ${briefIds.map(id=>by(id).name).join(', ')}.\n\nMotion direction: ${motion.desc} Provide a still alternative. Plan loading, empty, error, success and permission states. Test keyboard operation, visible focus, RTL, localized copy, contrast and narrow screens.`
- $('#concept').innerHTML=`<section class="concept" style="--tone:${mood[1]};--sheet:${mood[2]}"><div><span class="tag">${domain[0]} · ${task[0]}</span><h2>${mood[0]}</h2><p>Design a flow to ${domain[1]}. ${task[1]}</p><div class="line">${palette.map(c=>`<button class="swatch" onclick="copy('${c}')"><i style="background:${c}"></i>${c}</button>`).join('')}</div></div></section><div class="line ideabtn"><button class="solid" onclick="copy(brief)">${ico('copy',16)}Copy prompt</button><button class="outline" onclick="saveIdea()">${ico('heart',16)}Save idea</button><button class="outline" onclick="download('oddkit-brief.txt',brief)">Download brief</button><button class="outline" onclick="bundle({id:'oddkit-flow',variants:briefIds.filter(id=>by(id).fn)})">Download React files</button></div><details class="promptDetail"><summary>Full design prompt</summary><p>${esc(brief)}</p></details>`
- const preview=document.createElement('iframe');preview.className='ideaFrame';preview.title='Interactive layout suggestion';preview.srcdoc=doc(hero);preview.onload=()=>{const landing=preview.contentDocument?.querySelector('.landing');if(!landing)return;preview.contentDocument.querySelector('main').style.background=palette[1];landing.style.setProperty('--back',palette[1]);landing.style.setProperty('--fg',palette[0]);landing.querySelector('.barHero span').textContent=task[0];landing.querySelector('h2').style.fontFamily=m===1?'Georgia':'Arial';landing.querySelector('button').style.cssText='background:'+palette[2]+';color:'+onColor(palette[2]);};$('#concept').prepend(preview);$('#matches').innerHTML=briefIds.map(id=>card(by(id))).join('')
- $('#savedIdeas').innerHTML=savedIdeas.length?`<div class="intro"><h3>Saved ideas</h3></div><div class="line">${savedIdeas.map(([d,t,m,b],i)=>`<button class="outline" onclick="setup=savedIdeas[${i}].slice();ideas()">${domains[d][0]} · ${tasks[t][0]} · ${moods[m][0]} · ${by(beats[b]).name}</button>`).join('')}</div>`:''
-}
-function saveIdea(){
- if(savedIdeas.some(a=>String(a)===String(setup)))return toast('Already in saved ideas')
- savedIdeas.unshift(setup.slice());if(write('ideas',savedIdeas))toast('Idea saved in this browser');compose()
+ main.innerHTML=`<div class="sectionhead"><h1>Idea studio</h1><span>AI interface drafts</span></div>
+ <div class="workshop"><div class="aiTools"><label>Design brief<textarea id="brief" rows="5" maxlength="2400" placeholder="A monochrome listening room with a record collection, track search and a play queue"></textarea></label>
+ <label>Generation<select id="engine"><option value="local">On device</option><option value="cloud">Shared OpenRouter</option><option value="own">My OpenRouter key</option></select></label>
+ <input type="password" id="aiKey" hidden autocomplete="off" aria-label="OpenRouter key" placeholder="Session only">
+ <div id="policy" class="studioHint"></div>
+ <div class="line"><button class="solid" id="make">Generate design</button><button hidden class="outline" id="stop">Cancel</button></div>
+ <div role="status" id="job"></div></div>
+ <div id="aiOutput" class="aiTools"><h2>Live preview</h2><p>Describe the layout, content and controls. Try another generation to explore a different direction.</p><div class="line">${['A linen and ceramics shop with search and editorial product cards','A Tokyo hotel booking form with dates and room choices','A minimalist record collection with an artist search'].map(s=>`<button class="outline" style="white-space:normal;height:auto;text-align:left;padding:12px">${s}</button>`).join('')}</div></div></div>`
+ const out=$('#aiOutput'),job=$('#job'),engine=$('#engine'),make=$('#make'),stop=$('#stop'),key=$('#aiKey')
+ let worker,controller,run=0
+ out.querySelectorAll('button').forEach(b=>b.onclick=()=>{$('#brief').value=b.textContent;$('#brief').focus()})
+ engine.onchange=()=>{key.hidden=engine.value!=='own';key.value='';$('#policy').textContent=engine.value==='local'?'Downloads a Qwen coding model (~500 MB) on Generate. Uses device memory and may take several minutes. Your brief stays here.':'Your brief goes to OpenRouter and its free model provider. Avoid sensitive data. Free quotas apply.'}
+ engine.onchange()
+ function busy(on){make.disabled=engine.disabled=on;stop.hidden=!on}
+ function cancel(){run++;worker?.terminate();worker=null;controller?.abort();busy(false);job.textContent='Cancelled'}
+ stop.onclick=cancel;cleanupStudio=cancel
+ make.onclick=async()=>{
+ const brief=$('#brief').value.trim()
+ if(!brief)return $('#brief').focus()
+ if(engine.value==='own'&&!key.value.trim())return key.focus()
+ busy(true);const ticket=++run
+ const seed=['editorial grid','modular split panel','minimal stacked','asymmetric magazine'][Math.floor(Math.random()*4)]
+ try{
+ let text
+ if(engine.value==='local'){
+ job.textContent='Loading model…'
+ worker??=new Worker('brain.js',{type:'module'})
+ text=await new Promise((resolve,reject)=>{
+ worker.onmessage=({data:d})=>{if(d.error)reject(Error(d.error));else if(d.text!==undefined)resolve(d.text);else job.textContent=d.working?'Designing on this device…':'Loading model · '+d.progress+'%'}
+ worker.onerror=()=>reject(Error('Local generation failed. Check memory and network or use OpenRouter.'))
+ worker.postMessage({brief,seed})})
+ }else{
+ job.textContent='Generating with a free model…'
+ controller=new AbortController()
+ const prompt='Return only an original polished responsive HTML fragment with one style block. No scripts, links, images, external resources, SVG or markdown. Use classes, semantic buttons, details, inputs, nav and article cards. Search inputs filter articles. Use gradients and CSS shapes. Suggested direction '+seed+'. Follow this design brief: '+brief
+ const own=engine.value==='own'
+ const res=await fetch(own?'https://openrouter.ai/api/v1/chat/completions':'/api/design',{method:'POST',headers:{'Content-Type':'application/json',...(own?{Authorization:'Bearer '+key.value.trim()}:{})},signal:controller.signal,body:JSON.stringify(own?{model:'openrouter/free',messages:[{role:'user',content:prompt}],max_tokens:2300}:{prompt})})
+ const data=await res.json().catch(()=>({}))
+ if(!res.ok)throw Error(typeof data.error==='string'?data.error:'Check your key and free quota, or select On device.')
+ text=own?data.choices?.[0]?.message?.content:data.text
+ }
+ if(ticket!==run)return
+ const design=cleanDesign(text||'')
+ const dark=/dark|night|black/i.test(brief)
+ design.css=`:host{display:block;font:16px/1.55 system-ui;padding:5%;min-height:94vh;overflow-wrap:anywhere;background:${dark?'#17181a':'#f6f4ed'};color:${dark?'#f6f4ed':'#202526'}}*{box-sizing:border-box;max-width:100%}nav,header{display:flex;flex-wrap:wrap;align-items:center;gap:14px}main,section{display:grid;gap:18px;padding-block:18px}article{padding:20px;border-radius:16px;border:1px solid #9995}h1{font-size:clamp(30px,6vw,74px);line-height:1;letter-spacing:-.05em}button,input,textarea,select{font:inherit;padding:10px 16px;border-radius:12px;border:1px solid #8885}button{background:#234e40;color:white;cursor:pointer}${design.css} [hidden]{display:none!important}button[aria-pressed=true]{outline:3px solid #f68542;outline-offset:2px}output{display:block;padding:12px}`
+ const literal=JSON.stringify(design).replaceAll('<','\\u003c')
+ const code=`"use client";
+import React,{useLayoutEffect,useRef} from "react";
+const design=${literal};
+${bindDesign}
+export default function Draft(){
+ const host=useRef(null);
+ useLayoutEffect(()=>bindDesign(host.current,design),[]);
+ return <div ref={host}/>;
+}`
+ out.innerHTML='<div class="line"><button class="outline" id="switchAI">React code</button><button class="outline" id="copyAI">Copy React</button><button class="solid" id="saveAI">Download JSX</button></div><iframe class="aiFrame" sandbox="allow-scripts" title="AI draft"></iframe><pre hidden></pre><small>Prototype interactions include selection, search and native form controls. Review generated designs before use. External services are disconnected.</small>'
+ const frame=out.querySelector('iframe'),pre=out.querySelector('pre')
+ frame.srcdoc=`<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline'"><body style="margin:0"><div></div><script>(${bindDesign})(document.querySelector('div'),${literal})<\/script>`
+ pre.textContent=code
+ $('#switchAI').onclick=e=>{pre.hidden=!pre.hidden;frame.hidden=!pre.hidden;e.target.textContent=pre.hidden?'React code':'Preview'}
+ $('#copyAI').onclick=()=>copy(code);$('#saveAI').onclick=()=>download('Draft.jsx',code)
+ job.textContent='Draft ready'
+ }catch(e){if(ticket===run)job.textContent=e.message}finally{if(ticket===run)busy(false)}
+ }
 }
