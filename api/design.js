@@ -13,11 +13,17 @@ module.exports=async function handler(req,res){
  const count=bursts.get(ip)||{n:0,until:now+60000}
  bursts.set(ip,count)
  if(++count.n>5)return fail(429,'Please wait one minute before generating again.')
- try{
- const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({model:'openrouter/free',max_tokens:2300,messages:[{role:'system',content:'You design polished, functional, original product UI. Return only a responsive body fragment with a single style block. Use semantic HTML, accessible labels, CSS grids, varied type hierarchy, real product copy and example data. Use the full canvas. No markdown, scripts, URLs, images, imports, SVG or inline event handlers. Use native controls, details and summary for disclosure, and search inputs to filter article cards. Include focus, hover and reduced-motion behavior. Avoid placeholder copy. Scope styles using classes.'},{role:'user',content:prompt}]}),signal:AbortSignal.timeout(50000)})
- if(!r.ok)return fail(503,'Free model unavailable. Try again later.')
- const text=(await r.json()).choices?.[0]?.message?.content
- if(!text)return fail(502,'The model returned no design. Try again.')
- res.json({text})
- }catch{return fail(504,'Generation timed out. Try a shorter brief.')}
+ const deadline=Date.now()+90000
+ for(let attempt=0;attempt<2;attempt++)try{
+ const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({model:'openrouter/free',max_tokens:3600,reasoning:{enabled:false},provider:{max_price:{prompt:0,completion:0}},messages:[{role:'system',content:'You design polished, functional, original product UI. Return only a responsive body fragment with a single style block. Use semantic HTML, accessible labels, CSS grids, varied type hierarchy, real product copy and example data. Use the full canvas. No markdown, scripts, URLs, images, imports, SVG or inline event handlers. Use native controls, details and summary for disclosure, and search inputs to filter article cards. Include focus, hover and reduced-motion behavior. Avoid placeholder copy. Scope styles using classes. Keep the entire response under 1400 tokens.'},{role:'user',content:prompt}]}),signal:AbortSignal.timeout(attempt?deadline-Date.now():45000)})
+ if(r.status===429)return fail(429,'Free generation is rate limited. Please try again later.')
+ if(!r.ok && r.status<500)return fail(503,'Free model unavailable. Try again later.')
+ const choice=r.ok?(await r.json()).choices?.[0]:null
+ const text=choice?.message?.content?.trim()
+ if(!text || choice.finish_reason==='length' || !/<(div|section|main|article|form|header|h1|h2|button)\b/i.test(text.replace(/<style[^>]*>[\s\S]*?<\/style>/gi,''))){
+   if(!attempt && deadline-Date.now()>12000)continue
+   return fail(502,'Free model did not finish the design. Try again with a shorter brief.')
+ }
+ return res.json({text})
+ }catch{if(!attempt)continue;return fail(504,'Generation timed out. Try a shorter brief.')}
 }
